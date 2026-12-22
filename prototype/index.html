@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀플랜 와이어프레임</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<!--
+  팀플랜 와이어프레임 (docs/ui-spec.md 기준)
+  - 화면 전환: 주소의 #화면ID 로 전환합니다 (CSS :target). JavaScript 없음
+  - 예시 데이터: 오늘 = 2026-12-22(KST), 로그인한 사람 = 김민지 (캡스톤 3조 팀장, 웹프로그래밍 2팀 팀원)
+  - wf- 로 시작하는 클래스는 와이어프레임 설명용이며 실제 화면 요소가 아닙니다
+-->
+
+<!-- ============ 와이어프레임 화면 목록 (실제 서비스 요소 아님) ============ -->
+<nav class="wf-nav" aria-label="와이어프레임 화면 목록">
+  <strong class="wf-nav__title">와이어프레임</strong>
+  <span class="wf-nav__group">로그인 전</span>
+  <a href="#scr-01">SCR-01 로그인</a>
+  <a href="#scr-02">SCR-02 회원가입</a>
+  <a href="#scr-04">SCR-04 초대 결과</a>
+  <span class="wf-nav__group">로그인 후</span>
+  <a href="#scr-05">SCR-05 내 업무</a>
+  <a href="#scr-05-empty">SCR-05 빈 상태</a>
+  <a href="#scr-06">SCR-06 대시보드</a>
+  <a href="#scr-07">SCR-07 업무</a>
+  <a href="#scr-08">SCR-08 팀</a>
+  <a href="#scr-09">SCR-09 업무 상세</a>
+  <a href="#scr-10">SCR-10 계정 설정</a>
+  <span class="wf-nav__group">모달·예외</span>
+  <a href="#m-01">M-01 팀 만들기</a>
+  <a href="#m-02">M-02 업무 등록</a>
+  <a href="#m-03">M-03 확인 창</a>
+  <a href="#m-04">M-04 탈퇴</a>
+  <a href="#e-01">E-01 접근 불가</a>
+</nav>
+
+<!-- =====================================================================
+     로그인 전 화면
+     ===================================================================== -->
+
+<!-- SCR-01 로그인 (초대 링크로 온 경우) -->
+<section class="public" id="scr-01" aria-label="SCR-01 로그인">
+  <div class="auth-card">
+    <span class="wf-id">SCR-01</span>
+    <h1 class="auth-card__brand">팀플랜</h1>
+    <p class="notice">'캡스톤 3조' 팀에 초대받았습니다. 로그인하면 바로 참여합니다.</p>
+    <span class="wf-note">초대 링크로 왔을 때만 보이는 안내 (U-2)</span>
+
+    <form class="form">
+      <p class="form__error-summary">이메일 또는 비밀번호가 올바르지 않습니다</p>
+      <span class="wf-note">실패 시 원인과 관계없이 같은 문구 (S-1)</span>
+      <label class="field">
+        <span class="field__label">이메일</span>
+        <input class="input" type="email" value="minji@gmail.com">
+      </label>
+      <label class="field">
+        <span class="field__label">비밀번호</span>
+        <input class="input" type="password" placeholder="비밀번호">
+      </label>
+      <a class="btn btn--primary btn--block" href="#scr-06">로그인</a>
+    </form>
+    <p class="auth-card__switch">계정이 없나요? <a href="#scr-02">회원가입</a></p>
+  </div>
+</section>
+
+<!-- SCR-02 회원가입 -->
+<section class="public" id="scr-02" aria-label="SCR-02 회원가입">
+  <div class="auth-card">
+    <span class="wf-id">SCR-02</span>
+    <h1 class="auth-card__brand">팀플랜 회원가입</h1>
+    <p class="notice">'캡스톤 3조' 팀에 초대받았습니다. 가입하면 바로 참여합니다.</p>
+
+    <form class="form">
+      <label class="field">
+        <span class="field__label">이메일</span>
+        <input class="input input--error" type="email" value="minji@gmail">
+        <span class="field__error">이메일 형식이 올바르지 않습니다</span>
+      </label>
+      <label class="field">
+        <span class="field__label">비밀번호</span>
+        <input class="input" type="password">
+        <span class="field__help">8자 이상, 영문과 숫자를 각각 하나 이상 넣어 주세요</span>
+        <span class="field__help">비밀번호를 잊으면 계정을 되찾을 수 없습니다</span>
+      </label>
+      <label class="field">
+        <span class="field__label">비밀번호 확인</span>
+        <input class="input" type="password">
+      </label>
+      <label class="field">
+        <span class="field__label">이름</span>
+        <input class="input" type="text" value="김민지">
+        <span class="field__count">3/20</span>
+      </label>
+
+      <fieldset class="consent">
+        <label class="check"><input type="checkbox"> 개인정보 수집·이용 동의 (필수) <a href="#scr-02">보기</a></label>
+        <label class="check"><input type="checkbox"> 이용약관 동의 (필수) <a href="#scr-02">보기</a></label>
+        <label class="check"><input type="checkbox"> 만 14세 이상입니다 (필수)</label>
+        <span class="field__error">필수 항목에 모두 동의해 주세요</span>
+      </fieldset>
+      <span class="wf-note">"보기"는 SCR-03 약관 화면을 새 탭으로 엶</span>
+
+      <a class="btn btn--primary btn--block" href="#scr-06">가입하기</a>
+    </form>
+    <p class="auth-card__switch">이미 계정이 있나요? <a href="#scr-01">로그인</a></p>
+  </div>
+</section>
+
+<!-- SCR-04 초대 결과 (실패) -->
+<section class="public" id="scr-04" aria-label="SCR-04 초대 결과">
+  <div class="auth-card auth-card--center">
+    <span class="wf-id">SCR-04</span>
+    <div class="placeholder-icon" aria-hidden="true"></div>
+    <h1 class="title-md">사용할 수 없는 초대 링크입니다</h1>
+    <p class="text-muted">팀원에게 새 링크를 받아 주세요.</p>
+    <a class="btn btn--primary" href="#scr-05">내 업무로</a>
+    <div class="wf-box">
+      <strong>원인별 문구 (ui-spec 6.4)</strong>
+      <ul>
+        <li>재발급·없는 링크·삭제된 팀 → 위 문구</li>
+        <li>팀원 10명 → "이 팀은 팀원이 10명이라 더 참여할 수 없습니다"</li>
+        <li>소속 팀 10개 → "속할 수 있는 팀은 최대 10개입니다. 다른 팀에서 나간 뒤 다시 시도해 주세요"</li>
+        <li>로그인 전이면 버튼이 "로그인"</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     로그인 후 화면 (공통 틀: 왼쪽 메뉴 + 위쪽 막대 + 내용)
+     ===================================================================== -->
+<div class="app">
+
+  <!-- 왼쪽 메뉴 -->
+  <aside class="sidebar">
+    <a class="sidebar__brand" href="#scr-05">팀플랜</a>
+    <nav class="sidebar__nav">
+      <a class="sidebar__link" href="#scr-05">내 업무</a>
+    </nav>
+    <div class="sidebar__section">
+      <span class="sidebar__heading">내 팀</span>
+      <a class="sidebar__team is-current" href="#scr-06">
+        <span class="sidebar__team-name">캡스톤 3조</span>
+        <span class="tag">팀장</span>
+      </a>
+      <a class="sidebar__team" href="#scr-06">
+        <span class="sidebar__team-name">웹프로그래밍 2팀</span>
+      </a>
+      <a class="sidebar__add" href="#m-01">+ 새 팀</a>
+    </div>
+    <footer class="sidebar__footer">
+      <span>문의: (배포 전 결정)</span>
+      <a href="#scr-01">이용약관 · 개인정보 안내</a>
+    </footer>
+  </aside>
+
+  <!-- 위쪽 막대 -->
+  <header class="topbar">
+    <details class="account-menu">
+      <summary class="account-menu__toggle">김민지 ▾</summary>
+      <div class="account-menu__list">
+        <a href="#scr-10">계정 설정</a>
+        <a href="#scr-01">로그아웃</a>
+      </div>
+    </details>
+  </header>
+
+  <!-- 내용 -->
+  <main class="main">
+
+    <!-- SCR-05 내 업무 -->
+    <section class="screen" id="scr-05" aria-label="SCR-05 내 업무">
+      <span class="wf-id">SCR-05</span>
+      <div class="page-head">
+        <h1 class="title-lg">내 업무</h1>
+        <label class="toggle"><input type="checkbox"> 완료한 업무 보기</label>
+      </div>
+      <p class="text-muted">속한 모든 팀에서 나에게 배정된 업무 · 마감일이 빠른 순</p>
+
+      <ul class="task-list">
+        <li class="task-row">
+          <div class="task-row__main">
+            <a class="task-row__title" href="#scr-09">발표 자료 초안</a>
+            <span class="task-row__meta"><a href="#scr-06">캡스톤 3조</a> · 12/21 마감</span>
+          </div>
+          <span class="badge badge--overdue">지연</span>
+          <select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select>
+        </li>
+        <li class="task-row">
+          <div class="task-row__main">
+            <a class="task-row__title" href="#scr-09">요구사항 표 정리</a>
+            <span class="task-row__meta"><a href="#scr-06">웹프로그래밍 2팀</a> · 12/22 마감</span>
+          </div>
+          <span class="badge badge--soon">임박</span>
+          <select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select>
+        </li>
+        <li class="task-row">
+          <div class="task-row__main">
+            <a class="task-row__title" href="#scr-09">중간 보고서 목차</a>
+            <span class="task-row__meta"><a href="#scr-06">캡스톤 3조</a> · 12/24 마감</span>
+          </div>
+          <span class="badge badge--soon">임박</span>
+          <select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select>
+        </li>
+        <li class="task-row">
+          <div class="task-row__main">
+            <a class="task-row__title" href="#scr-09">ERD 검토</a>
+            <span class="task-row__meta"><a href="#scr-06">웹프로그래밍 2팀</a> · 12/30 마감</span>
+          </div>
+          <span class="badge badge--none"></span>
+          <select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select>
+        </li>
+        <li class="task-row">
+          <div class="task-row__main">
+            <a class="task-row__title" href="#scr-09">시연 영상 촬영</a>
+            <span class="task-row__meta"><a href="#scr-06">캡스톤 3조</a> · 1/8 마감</span>
+          </div>
+          <span class="badge badge--none"></span>
+          <select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select>
+        </li>
+      </ul>
+      <span class="wf-note">상태는 고르는 즉시 저장 (U-12, U-16). 팀 이름을 누르면 그 팀 대시보드로 이동</span>
+    </section>
+
+    <!-- SCR-05 내 업무 · 빈 상태 -->
+    <section class="screen" id="scr-05-empty" aria-label="SCR-05 내 업무 빈 상태">
+      <span class="wf-id">SCR-05 · 빈 상태</span>
+      <div class="page-head">
+        <h1 class="title-lg">내 업무</h1>
+      </div>
+      <div class="empty">
+        <div class="placeholder-icon" aria-hidden="true"></div>
+        <p class="empty__title">아직 속한 팀이 없습니다</p>
+        <a class="btn btn--primary" href="#m-01">+ 새 팀 만들기</a>
+        <p class="text-muted">초대 링크를 받았다면 링크를 열어 주세요</p>
+      </div>
+      <div class="wf-box">
+        <strong>다른 빈 상태 (ui-spec 6.5)</strong>
+        <ul>
+          <li>팀은 있지만 배정 없음 → "나에게 배정된 업무가 없습니다"</li>
+          <li>모두 완료(토글 꺼짐) → "남은 업무가 없습니다" + "완료한 업무 보기" 안내</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SCR-06 팀 – 대시보드 탭 -->
+    <section class="screen" id="scr-06" aria-label="SCR-06 팀 대시보드">
+      <span class="wf-id">SCR-06</span>
+      <div class="team-head">
+        <div class="team-head__info">
+          <h1 class="title-lg">캡스톤 3조</h1>
+          <p class="team-head__desc">캡스톤디자인 3조 · 스마트 캠퍼스 앱 기획과 개발</p>
+        </div>
+        <a class="btn btn--primary" href="#m-02">+ 업무 등록</a>
+      </div>
+      <nav class="tabs">
+        <a class="tabs__item is-active" href="#scr-06">대시보드</a>
+        <a class="tabs__item" href="#scr-07">업무</a>
+        <a class="tabs__item" href="#scr-08">팀</a>
+      </nav>
+
+      <div class="card">
+        <h2 class="card__title">전체 완료율</h2>
+        <div class="progress-summary">
+          <span class="progress-summary__number">완료 4 / 전체 11 (36%)</span>
+          <div class="progress"><div class="progress__bar" style="--value: 36%"></div></div>
+        </div>
+        <span class="wf-note">떠난 팀원이 완료한 업무 포함 (S-16). 업무 0개면 "아직 등록된 업무가 없습니다"</span>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">팀원별 현황</h2>
+        <table class="table">
+          <thead>
+            <tr><th>이름</th><th class="num">담당</th><th class="num">완료</th><th class="num">진행 중</th><th class="num">지연</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="#scr-07">김민지</a></td><td class="num">3</td><td class="num">0</td><td class="num">2</td><td class="num">1</td></tr>
+            <tr><td><a href="#scr-07">박준호</a></td><td class="num">2</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+            <tr><td><a href="#scr-07">이서연</a></td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
+            <tr><td><a href="#scr-07">최도윤</a></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+        <span class="wf-note">현재 팀원만. 담당 = 배정된 전체(완료 포함), 지연 = 미완료 중 지연 (U-5)</span>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">주의할 업무</h2>
+        <div class="attention">
+          <div class="attention__group">
+            <h3 class="attention__heading">미배정 <span class="count">2</span></h3>
+            <ul class="mini-list">
+              <li class="mini-row">
+                <a href="#scr-09">참고 문헌 정리</a>
+                <span class="mini-row__meta">12/26</span>
+                <span class="perm">
+                  <select class="select select--sm"><option>담당자 지정</option><option>김민지</option><option>박준호</option><option>이서연</option><option>최도윤</option></select>
+                  <span class="wf-perm">팀장만</span>
+                </span>
+              </li>
+              <li class="mini-row">
+                <a href="#scr-09">회의실 예약</a>
+                <span class="mini-row__meta">12/23 <span class="badge badge--soon">임박</span></span>
+                <span class="perm">
+                  <select class="select select--sm"><option>담당자 지정</option><option>김민지</option><option>박준호</option><option>이서연</option><option>최도윤</option></select>
+                  <span class="wf-perm">팀장만</span>
+                </span>
+              </li>
+            </ul>
+            <span class="wf-note">완료된 미배정 업무(예: 팀 규칙 정리)는 넣지 않음 (U-1)</span>
+          </div>
+          <div class="attention__group">
+            <h3 class="attention__heading">지연 <span class="count">2</span></h3>
+            <ul class="mini-list">
+              <li class="mini-row"><a href="#scr-09">발표 자료 초안</a><span class="mini-row__meta">김민지 · 12/21</span></li>
+              <li class="mini-row"><a href="#scr-09">설문 문항 작성</a><span class="mini-row__meta">박준호 · 12/20</span></li>
+            </ul>
+          </div>
+          <div class="attention__group">
+            <h3 class="attention__heading">임박 <span class="count">3</span></h3>
+            <ul class="mini-list">
+              <li class="mini-row"><a href="#scr-09">회의실 예약</a><span class="mini-row__meta">미배정 · 12/23</span></li>
+              <li class="mini-row"><a href="#scr-09">로그인 화면 구현</a><span class="mini-row__meta">이서연 · 12/23</span></li>
+              <li class="mini-row"><a href="#scr-09">중간 보고서 목차</a><span class="mini-row__meta">김민지 · 12/24</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCR-07 팀 – 업무 탭 -->
+    <section class="screen" id="scr-07" aria-label="SCR-07 팀 업무">
+      <span class="wf-id">SCR-07</span>
+      <div class="team-head">
+        <div class="team-head__info">
+          <h1 class="title-lg">캡스톤 3조</h1>
+          <p class="team-head__desc">캡스톤디자인 3조 · 스마트 캠퍼스 앱 기획과 개발</p>
+        </div>
+        <a class="btn btn--primary" href="#m-02">+ 업무 등록</a>
+      </div>
+      <nav class="tabs">
+        <a class="tabs__item" href="#scr-06">대시보드</a>
+        <a class="tabs__item is-active" href="#scr-07">업무</a>
+        <a class="tabs__item" href="#scr-08">팀</a>
+      </nav>
+
+      <div class="toolbar">
+        <label class="toolbar__item">상태
+          <select class="select select--sm"><option>전체</option><option>할 일</option><option>진행 중</option><option>완료</option></select>
+        </label>
+        <label class="toolbar__item">담당자
+          <select class="select select--sm"><option>전체</option><option>나</option><option>미배정</option><option>박준호</option><option>이서연</option><option>최도윤</option></select>
+        </label>
+        <label class="toolbar__item toolbar__item--end">정렬
+          <select class="select select--sm"><option>마감일순</option><option>등록순</option></select>
+        </label>
+      </div>
+
+      <table class="table table--tasks">
+        <thead>
+          <tr><th>제목</th><th>담당자</th><th>마감일</th><th></th><th>상태</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="#scr-09">설문 문항 작성</a></td><td>박준호</td><td>12/20</td>
+            <td><span class="badge badge--overdue">지연</span></td>
+            <td><select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">발표 자료 초안</a></td><td>김민지</td><td>12/21</td>
+            <td><span class="badge badge--overdue">지연</span></td>
+            <td><select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">로그인 화면 구현</a></td><td>이서연</td><td>12/23</td>
+            <td><span class="badge badge--soon">임박</span></td>
+            <td><select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">회의실 예약</a></td><td><span class="unassigned">미배정</span></td><td>12/23</td>
+            <td><span class="badge badge--soon">임박</span></td>
+            <td><select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">중간 보고서 목차</a></td><td>김민지</td><td>12/24</td>
+            <td><span class="badge badge--soon">임박</span></td>
+            <td><select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">참고 문헌 정리</a></td><td><span class="unassigned">미배정</span></td><td>12/26</td>
+            <td></td>
+            <td><select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">시연 영상 촬영</a></td><td>김민지</td><td>1/8</td>
+            <td></td>
+            <td><select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">주제 선정</a></td><td>박준호</td><td>12/10</td>
+            <td></td>
+            <td><select class="select select--sm"><option>할 일</option><option>진행 중</option><option selected>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">자료 조사</a></td><td><span class="left-member">한지우 (나간 팀원)</span></td><td>12/12</td>
+            <td></td>
+            <td><select class="select select--sm"><option>할 일</option><option>진행 중</option><option selected>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">역할 분담표</a></td><td>이서연</td><td>12/15</td>
+            <td></td>
+            <td><select class="select select--sm"><option>할 일</option><option>진행 중</option><option selected>완료</option></select></td>
+          </tr>
+          <tr>
+            <td><a href="#scr-09">팀 규칙 정리</a></td><td><span class="unassigned">미배정</span></td><td>12/16</td>
+            <td></td>
+            <td><select class="select select--sm"><option>할 일</option><option>진행 중</option><option selected>완료</option></select></td>
+          </tr>
+        </tbody>
+      </table>
+      <span class="wf-note">지금은 팀장 시점이라 모든 상태가 드롭다운. 팀원에게는 자기 담당 업무만 드롭다운이고 나머지는 읽기 전용 글자 (P-5)</span>
+      <div class="wf-box">
+        <strong>빈 상태</strong>
+        <ul>
+          <li>업무 0개 → "아직 등록된 업무가 없습니다" + "+ 업무 등록"</li>
+          <li>필터 결과 없음 → "조건에 맞는 업무가 없습니다" + "필터 초기화"</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SCR-08 팀 – 팀 탭 -->
+    <section class="screen" id="scr-08" aria-label="SCR-08 팀">
+      <span class="wf-id">SCR-08</span>
+      <div class="team-head">
+        <div class="team-head__info">
+          <h1 class="title-lg">캡스톤 3조</h1>
+          <p class="team-head__desc">캡스톤디자인 3조 · 스마트 캠퍼스 앱 기획과 개발</p>
+        </div>
+        <a class="btn btn--primary" href="#m-02">+ 업무 등록</a>
+      </div>
+      <nav class="tabs">
+        <a class="tabs__item" href="#scr-06">대시보드</a>
+        <a class="tabs__item" href="#scr-07">업무</a>
+        <a class="tabs__item is-active" href="#scr-08">팀</a>
+      </nav>
+
+      <div class="card">
+        <div class="card__head">
+          <h2 class="card__title">팀 정보</h2>
+          <span class="perm"><button class="btn btn--ghost btn--sm" type="button">수정</button><span class="wf-perm">팀장만</span></span>
+        </div>
+        <dl class="info">
+          <dt>팀 이름</dt><dd>캡스톤 3조</dd>
+          <dt>팀 설명</dt><dd>캡스톤디자인 3조 · 스마트 캠퍼스 앱 기획과 개발</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">초대 링크</h2>
+        <div class="invite">
+          <input class="input input--readonly" type="text" readonly value="https://teamplan.example/invite/7KQ2-M9XA">
+          <button class="btn btn--secondary" type="button">링크 복사</button>
+          <span class="perm"><a class="btn btn--ghost" href="#m-03">재발급</a><span class="wf-perm">팀장만</span></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <h2 class="card__title">팀원</h2>
+          <span class="text-muted">4/10명</span>
+        </div>
+        <ul class="member-list">
+          <li class="member">
+            <span class="member__name">김민지 <span class="member__email">(min***@gmail.com)</span></span>
+            <span class="tag">팀장</span><span class="tag tag--outline">나</span>
+          </li>
+          <li class="member">
+            <span class="member__name">박준호 <span class="member__email">(jun***@naver.com)</span></span>
+            <span class="member__actions perm">
+              <a class="btn btn--ghost btn--sm" href="#m-03">팀장 넘기기</a>
+              <a class="btn btn--ghost btn--sm" href="#m-03">내보내기</a>
+              <span class="wf-perm">팀장만</span>
+            </span>
+          </li>
+          <li class="member">
+            <span class="member__name">이서연 <span class="member__email">(s***@gmail.com)</span></span>
+            <span class="member__actions perm">
+              <a class="btn btn--ghost btn--sm" href="#m-03">팀장 넘기기</a>
+              <a class="btn btn--ghost btn--sm" href="#m-03">내보내기</a>
+              <span class="wf-perm">팀장만</span>
+            </span>
+          </li>
+          <li class="member">
+            <span class="member__name">최도윤 <span class="member__email">(doy***@kakao.com)</span></span>
+            <span class="member__actions perm">
+              <a class="btn btn--ghost btn--sm" href="#m-03">팀장 넘기기</a>
+              <a class="btn btn--ghost btn--sm" href="#m-03">내보내기</a>
+              <span class="wf-perm">팀장만</span>
+            </span>
+          </li>
+        </ul>
+        <span class="wf-note">현재 팀원만 표시. 가린 이메일은 이 목록에 항상 표시 (U-4). 이서연처럼 이메일 앞부분이 3글자 이하면 첫 글자만</span>
+      </div>
+
+      <div class="card card--danger">
+        <h2 class="card__title">팀 나가기 · 삭제</h2>
+        <p class="text-muted">팀장은 다른 팀원에게 팀장을 넘긴 뒤 나갈 수 있습니다.</p>
+        <div class="wf-box">
+          <strong>시점별로 바뀌는 내용</strong>
+          <ul>
+            <li>팀원: "팀 나가기" 버튼 → M-03</li>
+            <li>팀장, 다른 팀원 있음: 위 안내 문구만 (지금 화면)</li>
+            <li>팀장, 혼자 남음: "팀 삭제" 버튼 → M-03</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="text-muted">
+        팀장이 14일 이상 접속하지 않으면 운영자(문의 이메일)에게 팀장 변경을 요청할 수 있습니다.
+        <span class="wf-perm">팀원에게만</span>
+      </p>
+    </section>
+
+    <!-- SCR-09 업무 상세 -->
+    <section class="screen" id="scr-09" aria-label="SCR-09 업무 상세">
+      <span class="wf-id">SCR-09</span>
+      <p class="breadcrumb"><a href="#scr-07">← 팀 업무 목록</a> · 캡스톤 3조</p>
+
+      <div class="card">
+        <div class="detail-head">
+          <h1 class="title-lg">참고 문헌 정리</h1>
+          <div class="detail-head__actions">
+            <span class="perm"><button class="btn btn--secondary btn--sm" type="button">수정</button><span class="wf-perm">팀장·담당자·등록자</span></span>
+            <span class="perm"><a class="btn btn--ghost btn--sm" href="#m-03">삭제</a><span class="wf-perm">팀장·미배정 업무의 등록자</span></span>
+          </div>
+        </div>
+
+        <dl class="info info--grid">
+          <dt>상태</dt>
+          <dd>
+            <span class="perm">
+              <select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select>
+              <span class="wf-perm">미배정 업무는 팀장만</span>
+            </span>
+          </dd>
+          <dt>담당자</dt>
+          <dd>
+            <span class="perm">
+              <select class="select select--sm">
+                <option selected>담당자 없음</option>
+                <option>김민지 (min***@gmail.com)</option>
+                <option>박준호 (jun***@naver.com)</option>
+                <option>이서연 (s***@gmail.com)</option>
+                <option>최도윤 (doy***@kakao.com)</option>
+              </select>
+              <span class="wf-perm">팀장만 · 나머지는 읽기 전용 글자</span>
+            </span>
+          </dd>
+          <dt>마감일</dt><dd>2026-12-26</dd>
+          <dt>등록자</dt><dd>이서연</dd>
+          <dt>설명</dt><dd>보고서에 넣을 논문과 기사를 찾아 출처 형식에 맞춰 정리합니다.</dd>
+        </dl>
+        <span class="wf-note">"수정"을 누르면 이 자리에서 제목(0/50)·설명(0/1000)·마감일 편집. 담당자는 편집 대상 아님 (U-11, P-6)</span>
+      </div>
+
+      <div class="detail-columns">
+        <div class="card">
+          <h2 class="card__title">댓글 <span class="count">3</span></h2>
+          <ul class="comment-list">
+            <li class="comment">
+              <div class="comment__head">
+                <span class="comment__author">이서연</span>
+                <span class="comment__time">12/11 13:20 · (수정됨)</span>
+                <span class="comment__actions perm"><a href="#m-03">삭제</a><span class="wf-perm">팀장</span></span>
+              </div>
+              <p class="comment__body">논문 3편 정도면 될까요?</p>
+            </li>
+            <li class="comment">
+              <div class="comment__head">
+                <span class="comment__author">한지우 (나간 팀원)</span>
+                <span class="comment__time">12/12 09:05</span>
+                <span class="comment__actions perm"><a href="#m-03">삭제</a><span class="wf-perm">팀장</span></span>
+              </div>
+              <p class="comment__body">학교 도서관 DB에서 찾아볼게요.</p>
+            </li>
+            <li class="comment">
+              <div class="comment__head">
+                <span class="comment__author">김민지</span>
+                <span class="comment__time">12/17 18:40</span>
+                <span class="comment__actions"><button class="link-btn" type="button">수정</button><a href="#m-03">삭제</a></span>
+              </div>
+              <p class="comment__body">다음 회의 전까지 담당자 정할게요.</p>
+            </li>
+          </ul>
+          <form class="comment-form">
+            <textarea class="textarea" rows="3" placeholder="댓글을 입력하세요"></textarea>
+            <div class="comment-form__foot">
+              <span class="field__count">0/500</span>
+              <button class="btn btn--primary btn--sm" type="button">등록</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card__title">변경 이력</h2>
+          <ol class="history">
+            <li class="history__item">
+              <span class="history__time">12/11 10:02</span>
+              <span class="history__who">이서연</span>
+              <span class="history__what">업무 등록 (마감일 12/26, 담당자 미배정)</span>
+            </li>
+            <li class="history__item">
+              <span class="history__time">12/11 10:30</span>
+              <span class="history__who">김민지</span>
+              <span class="history__what">담당자 · 미배정 → 한지우 (나간 팀원)</span>
+            </li>
+            <li class="history__item">
+              <span class="history__time">12/12 09:00</span>
+              <span class="history__who">한지우 (나간 팀원)</span>
+              <span class="history__what">상태 · 할 일 → 진행 중</span>
+            </li>
+            <li class="history__item history__item--auto">
+              <span class="history__time">12/17 21:15</span>
+              <span class="history__who">한지우 (나간 팀원) (자동)</span>
+              <span class="history__what">담당자 · 한지우 (나간 팀원) → 미배정</span>
+            </li>
+          </ol>
+          <span class="wf-note">수정·삭제 버튼 없음 (D-3). 마지막 줄: 한지우가 팀을 나가 자동으로 미배정 (S-10)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCR-10 계정 설정 -->
+    <section class="screen" id="scr-10" aria-label="SCR-10 계정 설정">
+      <span class="wf-id">SCR-10</span>
+      <h1 class="title-lg">계정 설정</h1>
+
+      <div class="card">
+        <h2 class="card__title">내 정보</h2>
+        <dl class="info">
+          <dt>이메일</dt><dd>minji@gmail.com <span class="text-muted">· 이메일은 바꿀 수 없습니다</span></dd>
+          <dt>이름</dt><dd>김민지 <button class="btn btn--ghost btn--sm" type="button">수정</button></dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">비밀번호 변경</h2>
+        <form class="form form--narrow">
+          <label class="field"><span class="field__label">현재 비밀번호</span><input class="input input--error" type="password"><span class="field__error">현재 비밀번호가 올바르지 않습니다</span></label>
+          <label class="field"><span class="field__label">새 비밀번호</span><input class="input" type="password"><span class="field__help">8자 이상, 영문과 숫자를 각각 하나 이상</span></label>
+          <label class="field"><span class="field__label">새 비밀번호 확인</span><input class="input" type="password"></label>
+          <button class="btn btn--primary" type="button">변경</button>
+        </form>
+      </div>
+
+      <div class="card card--danger">
+        <h2 class="card__title">회원 탈퇴</h2>
+        <p class="text-muted">탈퇴하면 이메일과 이름이 지워지고, 업무·댓글·이력에는 '(탈퇴한 사용자)'로 남습니다.</p>
+        <a class="btn btn--ghost" href="#m-04">탈퇴하기</a>
+      </div>
+    </section>
+
+    <!-- E-01 접근할 수 없는 화면 -->
+    <section class="screen" id="e-01" aria-label="E-01 접근 불가">
+      <span class="wf-id">E-01</span>
+      <div class="empty">
+        <div class="placeholder-icon" aria-hidden="true"></div>
+        <p class="empty__title">이 화면을 볼 수 없습니다</p>
+        <p class="text-muted">팀을 떠났거나, 삭제되었거나, 없는 주소입니다.</p>
+        <a class="btn btn--primary" href="#scr-05">내 업무로</a>
+      </div>
+      <div class="wf-box">
+        <strong>그 밖의 예외 (ui-spec 7.3, 7.4)</strong>
+        <ul>
+          <li>권한이 바뀌어 서버가 거부 → 안내 메시지 "권한이 없습니다" + 화면 다시 불러오기 (E-03)</li>
+          <li>여러 단계 처리 실패 → "처리하지 못했습니다. 아무것도 바뀌지 않았으니 다시 시도해 주세요" (E-04)</li>
+          <li>로그인 필요 → SCR-01, 로그인 후 원래 주소로 (E-02)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 모달 ============ -->
+
+    <!-- M-01 팀 만들기 (뒤 화면: SCR-05) -->
+    <section class="overlay" id="m-01" aria-label="M-01 팀 만들기">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-01-title">
+        <span class="wf-id">M-01</span>
+        <h2 class="modal__title" id="m-01-title">새 팀 만들기</h2>
+        <form class="form">
+          <label class="field"><span class="field__label">팀 이름 (필수)</span><input class="input" type="text" value="캡스톤 3조"><span class="field__count">6/30</span></label>
+          <label class="field"><span class="field__label">팀 설명 (선택)</span><textarea class="textarea" rows="3"></textarea><span class="field__count">0/200</span></label>
+        </form>
+        <div class="modal__actions">
+          <a class="btn btn--ghost" href="#scr-05">취소</a>
+          <a class="btn btn--primary" href="#scr-06">만들기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- M-02 업무 등록 (뒤 화면: SCR-07) -->
+    <section class="overlay" id="m-02" aria-label="M-02 업무 등록">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-02-title">
+        <span class="wf-id">M-02</span>
+        <h2 class="modal__title" id="m-02-title">업무 등록</h2>
+        <form class="form">
+          <label class="field">
+            <span class="field__label">제목 (필수)</span>
+            <input class="input input--error" type="text" value="  ">
+            <span class="field__error">제목을 입력해 주세요</span>
+            <span class="field__count">0/50</span>
+          </label>
+          <label class="field"><span class="field__label">설명</span><textarea class="textarea" rows="3"></textarea><span class="field__count">0/1000</span></label>
+          <label class="field">
+            <span class="field__label">마감일 (필수)</span>
+            <input class="input" type="date" min="2026-12-22">
+            <span class="field__help">오늘(한국 시간) 이전 날짜는 고를 수 없습니다</span>
+          </label>
+          <label class="field perm-field">
+            <span class="field__label">담당자 <span class="wf-perm">팀장만</span></span>
+            <select class="select">
+              <option>담당자 없음</option>
+              <option>김민지 (min***@gmail.com)</option>
+              <option>박준호 (jun***@naver.com)</option>
+              <option>이서연 (s***@gmail.com)</option>
+              <option>최도윤 (doy***@kakao.com)</option>
+            </select>
+          </label>
+          <span class="wf-note">팀원에게는 담당자 칸 대신 "등록한 업무는 팀장이 담당자를 정합니다" 안내</span>
+        </form>
+        <div class="modal__actions">
+          <a class="btn btn--ghost" href="#scr-07">취소</a>
+          <a class="btn btn--primary" href="#scr-07">등록</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- M-03 확인 창 (예: 내보내기, 뒤 화면: SCR-08) -->
+    <section class="overlay" id="m-03" aria-label="M-03 확인 창">
+      <div class="modal modal--sm" role="alertdialog" aria-modal="true" aria-labelledby="m-03-title">
+        <span class="wf-id">M-03</span>
+        <h2 class="modal__title" id="m-03-title">박준호 님을 내보낼까요?</h2>
+        <p class="modal__body">완료하지 않은 업무는 미배정이 되고, 초대 링크가 새로 만들어집니다.</p>
+        <div class="modal__actions">
+          <a class="btn btn--ghost" href="#scr-08">취소</a>
+          <a class="btn btn--danger" href="#scr-08">내보내기</a>
+        </div>
+        <span class="wf-note">같은 틀로 8종 (재발급, 팀장 넘기기, 내보내기, 나가기, 팀 삭제, 업무 삭제, 댓글 삭제, 나간 팀원의 완료 취소) · ui-spec 6.13</span>
+      </div>
+    </section>
+
+    <!-- M-04 탈퇴 비밀번호 확인 (뒤 화면: SCR-10) -->
+    <section class="overlay" id="m-04" aria-label="M-04 탈퇴">
+      <div class="modal modal--sm" role="dialog" aria-modal="true" aria-labelledby="m-04-title">
+        <span class="wf-id">M-04</span>
+        <h2 class="modal__title" id="m-04-title">먼저 팀장을 넘겨야 하는 팀이 있습니다</h2>
+        <ul class="plain-list">
+          <li><a href="#scr-08">캡스톤 3조</a> — 팀 탭에서 팀장 넘기기</li>
+        </ul>
+        <span class="wf-note">팀장 조건에 걸리지 않으면: 비밀번호 입력 칸 + "탈퇴" 버튼. 틀리면 칸 아래 "비밀번호가 올바르지 않습니다"</span>
+        <label class="field">
+          <span class="field__label">비밀번호</span>
+          <input class="input" type="password" disabled>
+        </label>
+        <div class="modal__actions">
+          <a class="btn btn--ghost" href="#scr-10">닫기</a>
+          <button class="btn btn--danger" type="button" disabled>탈퇴</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
