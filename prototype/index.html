@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>팀플랜 와이어프레임</title>
+  <title>팀플랜 프로토타입</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
 <!--
-  팀플랜 와이어프레임 (docs/ui-spec.md 개정판 기준, U-1~U-33)
+  팀플랜 프로토타입 (docs/ui-spec.md U-1~U-35 + docs/design-guide.md 방향 B "캠퍼스 카드")
+  - 팀 색 예시: 캡스톤 3조 = 파랑, 웹프로그래밍 2팀 = 분홍
   - 화면 전환: 주소의 #화면ID 로 전환합니다 (CSS :target). JavaScript 없음
   - 예시 데이터: 오늘 = 2026.12.22(KST), 로그인한 사람 = 김민지
     · 캡스톤 3조: 김민지가 팀장 (팀장 시점 화면)
@@ -150,11 +151,11 @@
     <div class="sidebar__section">
       <span class="sidebar__heading">내 팀</span>
       <a class="sidebar__team is-current" href="#scr-06">
-        <span class="sidebar__team-name">캡스톤 3조</span>
+        <span class="team-dot" style="--team: var(--team-blue)"></span><span class="sidebar__team-name">캡스톤 3조</span>
         <span class="tag">팀장</span>
       </a>
       <a class="sidebar__team" href="#scr-08-member">
-        <span class="sidebar__team-name">웹프로그래밍 2팀</span>
+        <span class="team-dot" style="--team: var(--team-pink)"></span><span class="sidebar__team-name">웹프로그래밍 2팀</span>
       </a>
       <a class="sidebar__add" href="#m-01">+ 새 팀</a>
     </div>
@@ -186,8 +187,8 @@
         <div class="page-head__side">
           <p class="summary">
             <span class="summary__item">남은 업무 <strong>5</strong></span>
-            <span class="summary__item">지연 <strong>1</strong></span>
-            <span class="summary__item">임박 <strong>2</strong></span>
+            <span class="summary__item summary__item--overdue">지연 <strong>1</strong></span>
+            <span class="summary__item summary__item--soon">임박 <strong>2</strong></span>
           </p>
           <label class="toggle"><input type="checkbox"> 완료한 업무 보기</label>
         </div>
@@ -196,13 +197,13 @@
       <div class="task-group">
         <h2 class="task-group__title">지연</h2>
         <ul class="task-list">
-          <li class="task-row">
+          <li class="task-row task-row--overdue">
             <div class="task-row__main">
               <a class="task-row__title" href="#scr-09">발표 자료 초안</a>
-              <span class="task-row__meta"><a href="#scr-06">캡스톤 3조</a> · 2026.12.21 마감</span>
+              <span class="task-row__meta"><span class="team-dot" style="--team: var(--team-blue)"></span><a href="#scr-06">캡스톤 3조</a> · 2026.12.21 마감</span>
             </div>
             <span class="badge badge--overdue">지연 D+1</span>
-            <select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select>
+            <select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing" selected>진행 중</option><option value="done">완료</option></select>
           </li>
         </ul>
       </div>
@@ -213,18 +214,18 @@
           <li class="task-row">
             <div class="task-row__main">
               <a class="task-row__title" href="#scr-09">요구사항 표 정리</a>
-              <span class="task-row__meta"><a href="#scr-08-member">웹프로그래밍 2팀</a> · 2026.12.22 마감</span>
+              <span class="task-row__meta"><span class="team-dot" style="--team: var(--team-pink)"></span><a href="#scr-08-member">웹프로그래밍 2팀</a> · 2026.12.22 마감</span>
             </div>
             <span class="badge badge--soon">임박 오늘</span>
-            <select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select>
+            <select class="select select--sm status" aria-label="상태"><option value="todo" selected>할 일</option><option value="doing">진행 중</option><option value="done">완료</option></select>
           </li>
           <li class="task-row">
             <div class="task-row__main">
               <a class="task-row__title" href="#scr-09">중간 보고서 목차</a>
-              <span class="task-row__meta"><a href="#scr-06">캡스톤 3조</a> · 2026.12.24 마감</span>
+              <span class="task-row__meta"><span class="team-dot" style="--team: var(--team-blue)"></span><a href="#scr-06">캡스톤 3조</a> · 2026.12.24 마감</span>
             </div>
             <span class="badge badge--soon">임박 D-2</span>
-            <select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select>
+            <select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing" selected>진행 중</option><option value="done">완료</option></select>
           </li>
         </ul>
       </div>
@@ -235,18 +236,18 @@
           <li class="task-row">
             <div class="task-row__main">
               <a class="task-row__title" href="#scr-09">ERD 검토</a>
-              <span class="task-row__meta"><a href="#scr-08-member">웹프로그래밍 2팀</a> · 2026.12.30 마감</span>
+              <span class="task-row__meta"><span class="team-dot" style="--team: var(--team-pink)"></span><a href="#scr-08-member">웹프로그래밍 2팀</a> · 2026.12.30 마감</span>
             </div>
             <span class="badge badge--none"></span>
-            <select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select>
+            <select class="select select--sm status" aria-label="상태"><option value="todo" selected>할 일</option><option value="doing">진행 중</option><option value="done">완료</option></select>
           </li>
           <li class="task-row">
             <div class="task-row__main">
               <a class="task-row__title" href="#scr-09">시연 영상 촬영</a>
-              <span class="task-row__meta"><a href="#scr-06">캡스톤 3조</a> · 2027.01.08 마감</span>
+              <span class="task-row__meta"><span class="team-dot" style="--team: var(--team-blue)"></span><a href="#scr-06">캡스톤 3조</a> · 2027.01.08 마감</span>
             </div>
             <span class="badge badge--none"></span>
-            <select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select>
+            <select class="select select--sm status" aria-label="상태"><option value="todo" selected>할 일</option><option value="doing">진행 중</option><option value="done">완료</option></select>
           </li>
         </ul>
       </div>
@@ -282,7 +283,7 @@
       <span class="wf-id">SCR-06</span>
       <div class="team-head">
         <div class="team-head__info">
-          <h1 class="title-lg">캡스톤 3조</h1>
+          <h1 class="title-lg"><span class="team-dot" style="--team: var(--team-blue)"></span>캡스톤 3조</h1>
           <p class="team-head__desc">캡스톤디자인 3조 · 스마트 캠퍼스 앱 기획과 개발</p>
         </div>
         <a class="btn btn--primary" href="#m-02">+ 업무 등록</a>
@@ -293,10 +294,18 @@
         <a class="tabs__item" href="#scr-08">팀</a>
       </nav>
 
+      <div class="stat-cards">
+        <div class="stat-card"><span class="stat-card__label">전체</span><span class="stat-card__value">11</span></div>
+        <div class="stat-card stat-card--done"><span class="stat-card__label">완료</span><span class="stat-card__value">4</span></div>
+        <div class="stat-card stat-card--overdue"><span class="stat-card__label">지연</span><span class="stat-card__value">2</span></div>
+        <div class="stat-card stat-card--soon"><span class="stat-card__label">임박</span><span class="stat-card__value">3</span></div>
+      </div>
+      <span class="wf-note">숫자 카드 4개 (G-2). 지연·임박이 0이면 숫자를 기본 글자 색으로 (data-zero="true"). 누를 수 없는 정보 카드</span>
+
       <div class="card">
         <h2 class="card__title">전체 완료율</h2>
         <div class="progress-summary">
-          <span class="progress-summary__number">완료 4 / 전체 11 (36%)</span>
+          <span class="progress-summary__number">36% <small>완료 4 / 전체 11</small></span>
           <div class="progress"><div class="progress__bar" style="--value: 36%"></div></div>
         </div>
         <span class="wf-note">떠난 팀원이 완료한 업무 포함 (S-16). 업무 0개면 "아직 등록된 업무가 없습니다"</span>
@@ -374,13 +383,13 @@
               <a class="member-stat__name" href="#scr-07">김민지</a>
               <div class="progress progress--sm"><div class="progress__bar" style="--value: 0%"></div></div>
               <span class="member-stat__ratio">완료 0 / 담당 3</span>
-              <span class="member-stat__detail">진행 중 2 · 지연 1</span>
+              <span class="member-stat__detail">진행 중 2 · <span class="is-overdue">지연 1</span></span>
             </li>
             <li class="member-stat">
               <a class="member-stat__name" href="#scr-07">박준호</a>
               <div class="progress progress--sm"><div class="progress__bar" style="--value: 50%"></div></div>
               <span class="member-stat__ratio">완료 1 / 담당 2</span>
-              <span class="member-stat__detail">진행 중 0 · 지연 1</span>
+              <span class="member-stat__detail">진행 중 0 · <span class="is-overdue">지연 1</span></span>
             </li>
             <li class="member-stat">
               <a class="member-stat__name" href="#scr-07">이서연</a>
@@ -403,7 +412,7 @@
       <span class="wf-id">SCR-07</span>
       <div class="team-head">
         <div class="team-head__info">
-          <h1 class="title-lg">캡스톤 3조</h1>
+          <h1 class="title-lg"><span class="team-dot" style="--team: var(--team-blue)"></span>캡스톤 3조</h1>
           <p class="team-head__desc">캡스톤디자인 3조 · 스마트 캠퍼스 앱 기획과 개발</p>
         </div>
         <a class="btn btn--primary" href="#m-02">+ 업무 등록</a>
@@ -416,7 +425,7 @@
 
       <div class="toolbar">
         <label class="toolbar__item">상태
-          <select class="select select--sm"><option>전체</option><option>할 일</option><option>진행 중</option><option>완료</option></select>
+          <select class="select select--sm"><option>전체</option><option value="todo">할 일</option><option value="doing">진행 중</option><option value="done">완료</option></select>
         </label>
         <label class="toolbar__item">담당자
           <select class="select select--sm"><option>전체</option><option>나</option><option>미배정</option><option>박준호</option><option>이서연</option><option>최도윤</option></select>
@@ -431,60 +440,60 @@
           <tr><th>제목</th><th>담당자</th><th>마감일</th><th></th><th>상태</th></tr>
         </thead>
         <tbody>
-          <tr>
+          <tr class="is-overdue">
             <td class="cell-title"><a href="#scr-09">설문 문항 작성</a></td><td class="cell-meta">박준호</td><td class="cell-meta">2026.12.20</td>
             <td class="cell-meta"><span class="badge badge--overdue">지연 D+2</span></td>
-            <td class="cell-status"><select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo" selected>할 일</option><option value="doing">진행 중</option><option value="done">완료</option></select></td>
           </tr>
-          <tr>
+          <tr class="is-overdue">
             <td class="cell-title"><a href="#scr-09">발표 자료 초안</a></td><td class="cell-meta">김민지</td><td class="cell-meta">2026.12.21</td>
             <td class="cell-meta"><span class="badge badge--overdue">지연 D+1</span></td>
-            <td class="cell-status"><select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing" selected>진행 중</option><option value="done">완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">로그인 화면 구현</a></td><td class="cell-meta">이서연</td><td class="cell-meta">2026.12.23</td>
             <td class="cell-meta"><span class="badge badge--soon">임박 D-1</span></td>
-            <td class="cell-status"><select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing" selected>진행 중</option><option value="done">완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">회의실 예약</a></td><td class="cell-meta"><span class="unassigned">미배정</span></td><td class="cell-meta">2026.12.23</td>
             <td class="cell-meta"><span class="badge badge--soon">임박 D-1</span></td>
-            <td class="cell-status"><select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo" selected>할 일</option><option value="doing">진행 중</option><option value="done">완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">중간 보고서 목차</a></td><td class="cell-meta">김민지</td><td class="cell-meta">2026.12.24</td>
             <td class="cell-meta"><span class="badge badge--soon">임박 D-2</span></td>
-            <td class="cell-status"><select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing" selected>진행 중</option><option value="done">완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">참고 문헌 정리</a></td><td class="cell-meta"><span class="unassigned">미배정</span></td><td class="cell-meta">2026.12.26</td>
             <td class="cell-meta"></td>
-            <td class="cell-status"><select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing" selected>진행 중</option><option value="done">완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">시연 영상 촬영</a></td><td class="cell-meta">김민지</td><td class="cell-meta">2027.01.08</td>
             <td class="cell-meta"></td>
-            <td class="cell-status"><select class="select select--sm"><option selected>할 일</option><option>진행 중</option><option>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo" selected>할 일</option><option value="doing">진행 중</option><option value="done">완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">주제 선정</a></td><td class="cell-meta">박준호</td><td class="cell-meta">2026.12.10</td>
             <td class="cell-meta"></td>
-            <td class="cell-status"><select class="select select--sm"><option>할 일</option><option>진행 중</option><option selected>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing">진행 중</option><option value="done" selected>완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">자료 조사</a></td><td class="cell-meta"><span class="left-member">한지우 (나간 팀원)</span></td><td class="cell-meta">2026.12.12</td>
             <td class="cell-meta"></td>
-            <td class="cell-status"><select class="select select--sm"><option>할 일</option><option>진행 중</option><option selected>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing">진행 중</option><option value="done" selected>완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">역할 분담표</a></td><td class="cell-meta">이서연</td><td class="cell-meta">2026.12.15</td>
             <td class="cell-meta"></td>
-            <td class="cell-status"><select class="select select--sm"><option>할 일</option><option>진행 중</option><option selected>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing">진행 중</option><option value="done" selected>완료</option></select></td>
           </tr>
           <tr>
             <td class="cell-title"><a href="#scr-09">팀 규칙 정리</a></td><td class="cell-meta"><span class="unassigned">미배정</span></td><td class="cell-meta">2026.12.16</td>
             <td class="cell-meta"></td>
-            <td class="cell-status"><select class="select select--sm"><option>할 일</option><option>진행 중</option><option selected>완료</option></select></td>
+            <td class="cell-status"><select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing">진행 중</option><option value="done" selected>완료</option></select></td>
           </tr>
         </tbody>
       </table>
@@ -504,7 +513,7 @@
       <span class="wf-id">SCR-08 · 팀장 시점</span>
       <div class="team-head">
         <div class="team-head__info">
-          <h1 class="title-lg">캡스톤 3조</h1>
+          <h1 class="title-lg"><span class="team-dot" style="--team: var(--team-blue)"></span>캡스톤 3조</h1>
           <p class="team-head__desc">캡스톤디자인 3조 · 스마트 캠퍼스 앱 기획과 개발</p>
         </div>
         <a class="btn btn--primary" href="#m-02">+ 업무 등록</a>
@@ -520,8 +529,10 @@
           <h2 class="card__title">팀 정보</h2>
           <span class="perm"><button class="btn btn--ghost btn--sm" type="button">수정</button><span class="wf-perm">팀장만</span></span>
         </div>
+        <span class="wf-note">"수정"을 누르면 이름·설명과 함께 팀 색(8가지)을 고름. 저장하면 이력 없이 모든 팀원 화면에 바로 반영 (G-3, G-6)</span>
         <dl class="info">
           <dt>팀 이름</dt><dd>캡스톤 3조</dd>
+          <dt>팀 색</dt><dd><span class="team-dot" style="--team: var(--team-blue)"></span>파랑</dd>
           <dt>팀 설명</dt><dd>캡스톤디자인 3조 · 스마트 캠퍼스 앱 기획과 개발</dd>
         </dl>
       </div>
@@ -555,7 +566,7 @@
             </div>
             <span class="member__actions perm">
               <a class="btn btn--ghost btn--sm" href="#m-03">팀장 넘기기</a>
-              <a class="btn btn--ghost btn--sm" href="#m-03">내보내기</a>
+              <a class="btn btn--danger-outline btn--sm" href="#m-03">내보내기</a>
               <span class="wf-perm">팀장만</span>
             </span>
           </li>
@@ -566,7 +577,7 @@
             </div>
             <span class="member__actions perm">
               <a class="btn btn--ghost btn--sm" href="#m-03">팀장 넘기기</a>
-              <a class="btn btn--ghost btn--sm" href="#m-03">내보내기</a>
+              <a class="btn btn--danger-outline btn--sm" href="#m-03">내보내기</a>
               <span class="wf-perm">팀장만</span>
             </span>
           </li>
@@ -577,7 +588,7 @@
             </div>
             <span class="member__actions perm">
               <a class="btn btn--ghost btn--sm" href="#m-03">팀장 넘기기</a>
-              <a class="btn btn--ghost btn--sm" href="#m-03">내보내기</a>
+              <a class="btn btn--danger-outline btn--sm" href="#m-03">내보내기</a>
               <span class="wf-perm">팀장만</span>
             </span>
           </li>
@@ -604,7 +615,7 @@
       <span class="wf-id">SCR-08 · 팀원 시점</span>
       <div class="team-head">
         <div class="team-head__info">
-          <h1 class="title-lg">웹프로그래밍 2팀</h1>
+          <h1 class="title-lg"><span class="team-dot" style="--team: var(--team-pink)"></span>웹프로그래밍 2팀</h1>
           <p class="team-head__desc">웹프로그래밍 기말 프로젝트 · 도서 대여 웹앱</p>
         </div>
         <a class="btn btn--primary" href="#m-02">+ 업무 등록</a>
@@ -619,6 +630,7 @@
         <h2 class="card__title">팀 정보</h2>
         <dl class="info">
           <dt>팀 이름</dt><dd>웹프로그래밍 2팀</dd>
+          <dt>팀 색</dt><dd><span class="team-dot" style="--team: var(--team-pink)"></span>분홍</dd>
           <dt>팀 설명</dt><dd>웹프로그래밍 기말 프로젝트 · 도서 대여 웹앱</dd>
         </dl>
         <span class="wf-note">팀원에게는 "수정" 버튼이 없음 (P-7)</span>
@@ -667,7 +679,7 @@
       <div class="card card--danger">
         <h2 class="card__title">팀 나가기</h2>
         <p class="text-muted">나가면 완료하지 않은 내 업무는 미배정이 되고, 이 팀을 더 볼 수 없습니다.</p>
-        <a class="btn btn--ghost" href="#m-03">팀 나가기</a>
+        <a class="btn btn--danger-outline" href="#m-03">팀 나가기</a>
       </div>
     </section>
 
@@ -681,7 +693,7 @@
           <h1 class="title-lg">참고 문헌 정리</h1>
           <div class="detail-head__actions">
             <span class="perm"><a class="btn btn--secondary btn--sm" href="#scr-09-edit">수정</a><span class="wf-perm">팀장·담당자·등록자</span></span>
-            <span class="perm"><a class="btn btn--ghost btn--sm" href="#m-03">삭제</a><span class="wf-perm">팀장·미배정 업무의 등록자</span></span>
+            <span class="perm"><a class="btn btn--danger-outline btn--sm" href="#m-03">삭제</a><span class="wf-perm">팀장·미배정 업무의 등록자</span></span>
           </div>
         </div>
 
@@ -689,7 +701,7 @@
           <dt>상태</dt>
           <dd>
             <span class="perm">
-              <select class="select select--sm"><option>할 일</option><option selected>진행 중</option><option>완료</option></select>
+              <select class="select select--sm status" aria-label="상태"><option value="todo">할 일</option><option value="doing" selected>진행 중</option><option value="done">완료</option></select>
               <span class="wf-perm">미배정 업무는 팀장만</span>
             </span>
           </dd>
@@ -837,7 +849,7 @@
         </div>
         <dl class="info info--grid">
           <dt>상태</dt>
-          <dd><select class="select select--sm" disabled><option selected>할 일</option></select></dd>
+          <dd><select class="select select--sm status" aria-label="상태" disabled><option value="todo" selected>할 일</option></select></dd>
           <dt>담당자</dt>
           <dd><select class="select select--sm" disabled><option selected>박준호 (jun***@naver.com)</option></select></dd>
           <dt>마감일</dt><dd>2026.12.20 <span class="badge badge--overdue">지연 D+2</span></dd>
@@ -886,7 +898,7 @@
       <div class="card card--danger">
         <h2 class="card__title">회원 탈퇴</h2>
         <p class="text-muted">탈퇴하면 이메일과 이름이 지워지고, 업무·댓글·이력에는 '(탈퇴한 사용자)'로 남습니다.</p>
-        <a class="btn btn--ghost" href="#m-04">탈퇴하기</a>
+        <a class="btn btn--danger-outline" href="#m-04">탈퇴하기</a>
       </div>
     </section>
 
@@ -920,6 +932,21 @@
         <form class="form">
           <label class="field"><span class="field__label">팀 이름 (필수)</span><input class="input" type="text" value="캡스톤 3조"><span class="field__count">6/30</span></label>
           <label class="field"><span class="field__label">팀 설명 (선택)</span><textarea class="textarea" rows="3"></textarea><span class="field__count">0/200</span></label>
+          <fieldset class="field">
+            <legend class="field__label">팀 색</legend>
+            <div class="color-picker">
+              <label class="color-picker__option"><input type="radio" name="team-color" value="blue" aria-label="파랑"><span class="color-picker__swatch" style="--team: var(--team-blue)"></span></label>
+              <label class="color-picker__option"><input type="radio" name="team-color" value="teal" aria-label="청록"><span class="color-picker__swatch" style="--team: var(--team-teal)"></span></label>
+              <label class="color-picker__option"><input type="radio" name="team-color" value="green" aria-label="초록"><span class="color-picker__swatch" style="--team: var(--team-green)"></span></label>
+              <label class="color-picker__option"><input type="radio" name="team-color" value="yellow" aria-label="노랑"><span class="color-picker__swatch" style="--team: var(--team-yellow)"></span></label>
+              <label class="color-picker__option"><input type="radio" name="team-color" value="purple" checked aria-label="보라"><span class="color-picker__swatch" style="--team: var(--team-purple)"></span></label>
+              <label class="color-picker__option"><input type="radio" name="team-color" value="pink" aria-label="분홍"><span class="color-picker__swatch" style="--team: var(--team-pink)"></span></label>
+              <label class="color-picker__option"><input type="radio" name="team-color" value="brown" aria-label="갈색"><span class="color-picker__swatch" style="--team: var(--team-brown)"></span></label>
+              <label class="color-picker__option"><input type="radio" name="team-color" value="slate" aria-label="회청"><span class="color-picker__swatch" style="--team: var(--team-slate)"></span></label>
+            </div>
+            <span class="field__help">왼쪽 메뉴와 내 업무에서 팀을 구분하는 점 색입니다. 나중에 팀 정보에서 바꿀 수 있습니다</span>
+          </fieldset>
+          <span class="wf-note">창을 열 때 8색 중 하나를 무작위로 골라 둠 (G-5). 이 예시는 보라</span>
         </form>
         <div class="modal__actions">
           <a class="btn btn--ghost" href="#scr-05">취소</a>
