@@ -82,7 +82,8 @@ fieldset { margin: 0; padding: 0; border: 0; }
 /* 모달을 열었을 때 뒤에 보일 화면 */
 .app:has(#m-01:target) #scr-05,
 .app:has(#m-02:target) #scr-07,
-.app:has(#m-03:target) #scr-08,
+.app:has(#m-03:target) #scr-07,
+.app:has(#m-03-stop:target) #scr-09-locked,
 .app:has(#m-04:target) #scr-10 { display: block; }
 
 .overlay:target {
@@ -107,7 +108,7 @@ body:has(.public:target) .app { display: none; }
 /* ---------- 4. 공통 틀: 왼쪽 메뉴 + 위쪽 막대 + 내용 ---------- */
 .app {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   grid-template-areas:
     "sidebar topbar"
@@ -349,6 +350,7 @@ body:has(.public:target) .app { display: none; }
 .card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .card__title { font-size: var(--font-size-lg); font-weight: 700; }
 .card--danger { border-style: dashed; border-color: var(--color-border-strong); }
+.card > .btn { align-self: flex-start; }
 
 /* 표 */
 .table {
@@ -374,6 +376,7 @@ body:has(.public:target) .app { display: none; }
   background: var(--color-fill);
   border-radius: 5px;
 }
+.progress--sm { height: 6px; }
 .progress__bar {
   width: var(--value, 0%);
   height: 100%;
@@ -446,7 +449,17 @@ body:has(.public:target) .app { display: none; }
 .auth-card__switch { font-size: var(--font-size-sm); text-align: center; color: var(--color-text-muted); }
 
 /* 화면 머리 */
-.page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.page-head__side { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+
+/* SCR-05 요약 숫자 (U-30) */
+.summary { display: flex; gap: var(--space-3); font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.summary__item + .summary__item::before { content: "·"; margin-right: var(--space-3); }
+.summary strong { color: var(--color-text); font-variant-numeric: tabular-nums; }
+
+/* SCR-05 구역 (지연 / 임박 / 그 이후) */
+.task-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.task-group__title { font-size: var(--font-size-sm); font-weight: 700; color: var(--color-text-muted); }
 
 /* SCR-05 내 업무 목록 */
 .task-list {
@@ -486,8 +499,11 @@ body:has(.public:target) .app { display: none; }
 .progress-summary { display: flex; flex-direction: column; gap: var(--space-2); }
 .progress-summary__number { font-size: var(--font-size-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.attention { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
-.attention__group { display: flex; flex-direction: column; gap: var(--space-2); }
+/* 완료율 아래 2열: 왼쪽 주의할 업무, 오른쪽 팀원별 현황 (U-31) */
+.dashboard-columns { display: grid; grid-template-columns: 3fr 2fr; gap: var(--space-4); align-items: start; }
+
+.attention { display: flex; flex-direction: column; gap: var(--space-4); }
+.attention__group { display: flex; flex-direction: column; gap: var(--space-1); }
 .attention__heading { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-md); font-weight: 700; }
 
 .mini-list { display: flex; flex-direction: column; }
@@ -495,12 +511,34 @@ body:has(.public:target) .app { display: none; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-1) var(--space-2);
   padding: var(--space-2) 0;
   font-size: var(--font-size-sm);
   border-bottom: 1px solid var(--color-border);
 }
+.mini-row__main { display: flex; flex-direction: column; }
 .mini-row__meta { color: var(--color-text-muted); font-size: var(--font-size-xs); }
+
+/* 팀원별 현황: 완료/담당 막대 */
+.member-stats { display: flex; flex-direction: column; }
+.member-stat {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  grid-template-areas:
+    "name bar ratio"
+    "name detail detail";
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  font-size: var(--font-size-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+.member-stat__name { grid-area: name; font-weight: 600; }
+.member-stat .progress { grid-area: bar; }
+.member-stat__ratio { grid-area: ratio; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.member-stat__detail { grid-area: detail; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.member-stat__empty { grid-column: 2 / -1; font-size: var(--font-size-xs); color: var(--color-text-muted); }
 
 /* SCR-07 업무 탭 도구 막대 */
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-size: var(--font-size-sm); }
@@ -520,15 +558,65 @@ body:has(.public:target) .app { display: none; }
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border);
 }
+.member__main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .member__name { font-weight: 600; }
 .member__email { font-weight: 400; font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .member__actions { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.member__alert {
+  flex-basis: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  background: var(--color-fill);
+  border-left: 3px solid var(--color-fill-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* 접속 상태 (U-26): 접속 중은 채운 점, 그 외는 빈 점 */
+.presence {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+.presence::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--color-fill-strong);
+  border-radius: 50%;
+}
+.presence--online { color: var(--color-text); font-weight: 600; }
+.presence--online::before { background: var(--color-fill-strong); }
 
 /* SCR-09 업무 상세 */
 .breadcrumb { font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .detail-head__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .detail-columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+
+/* 편집 잠금 (U-23, U-24) */
+.lock-bar,
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+}
+.lock-bar { background: var(--color-fill); border: 1px solid var(--color-border-strong); }
+.lock-bar { justify-content: flex-start; }
+.lock-bar::before { content: "🔒"; }
+.lock-bar > .perm { margin-left: auto; }
+.alert { background: var(--color-surface); border: 2px solid var(--color-error); }
+
+.input--narrow { max-width: 200px; }
+.select:disabled,
+.input:disabled { background: var(--color-fill); color: var(--color-text-muted); cursor: not-allowed; }
 
 .comment-list { display: flex; flex-direction: column; }
 .comment { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
@@ -628,7 +716,7 @@ body:has(.public:target) .app { display: none; }
 /* ---------- 8. 좁은 화면 (모바일) ---------- */
 @media (max-width: 760px) {
   .app {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "topbar"
       "sidebar"
@@ -637,8 +725,30 @@ body:has(.public:target) .app { display: none; }
   .sidebar { border-right: 0; border-bottom: 1px solid var(--color-border); }
   .sidebar__footer { margin-top: 0; }
   .main { padding: var(--space-4); }
-  .attention,
+  .dashboard-columns,
   .detail-columns { grid-template-columns: 1fr; }
   .team-head { flex-direction: column; }
-  .table--tasks { display: block; overflow-x: auto; }
+
+  /* 업무 탭 표 → 두 줄 카드 목록 (U-33)
+     1줄: 제목 · 상태 / 2줄: 담당자 · 마감일 · 배지 */
+  .table--tasks,
+  .table--tasks tbody { display: block; border: 0; background: none; }
+  .table--tasks thead { display: none; }
+  .table--tasks tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-bottom: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+  .table--tasks td { padding: 0; border: 0; }
+  .table--tasks .cell-title { order: 1; flex: 1 1 calc(100% - 120px); font-weight: 600; }
+  .table--tasks .cell-status { order: 2; }
+  .table--tasks .cell-meta { order: 3; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+  .table--tasks .cell-meta:empty { display: none; }
+  .table--tasks .cell-meta + .cell-meta:not(:empty)::before { content: "· "; }
 }
