@@ -90,7 +90,7 @@
       <label class="field">
         <span class="field__label">비밀번호</span>
         <input class="input" type="password">
-        <span class="field__help">8자 이상, 영문과 숫자를 각각 하나 이상 넣어 주세요</span>
+        <span class="field__help">8~64자, 영문과 숫자를 각각 하나 이상 넣어 주세요</span>
         <span class="field__help">비밀번호를 잊으면 계정을 되찾을 수 없습니다</span>
       </label>
       <label class="field">
@@ -109,7 +109,7 @@
         <label class="check"><input type="checkbox"> 만 14세 이상입니다 (필수)</label>
         <span class="field__error">필수 항목에 모두 동의해 주세요</span>
       </fieldset>
-      <span class="wf-note">"보기"는 SCR-03 약관 화면을 새 탭으로 엶. 수집 항목: 이메일, 이름, 비밀번호(암호화), 마지막 접속 시각, 로그인 실패 기록 + 팀원에게 접속 상태 공개 (U-28)</span>
+      <span class="wf-note">"보기"는 SCR-03 약관 화면을 새 탭으로 엶. 수집 항목: 이메일, 이름, 비밀번호(암호화), 마지막 접속 시각, 로그인·비밀번호 확인·초대 링크 실패 기록(접속 IP 포함, 24시간 보관) + 팀원에게 접속 상태 공개 (U-28)</span>
 
       <a class="btn btn--primary btn--block" href="#scr-06">가입하기</a>
     </form>
@@ -889,7 +889,7 @@
         <h2 class="card__title">비밀번호 변경</h2>
         <form class="form form--narrow">
           <label class="field"><span class="field__label">현재 비밀번호</span><input class="input input--error" type="password"><span class="field__error">현재 비밀번호가 올바르지 않습니다</span></label>
-          <label class="field"><span class="field__label">새 비밀번호</span><input class="input" type="password"><span class="field__help">8자 이상, 영문과 숫자를 각각 하나 이상</span></label>
+          <label class="field"><span class="field__label">새 비밀번호</span><input class="input" type="password"><span class="field__help">8~64자, 영문과 숫자를 각각 하나 이상</span></label>
           <label class="field"><span class="field__label">새 비밀번호 확인</span><input class="input" type="password"></label>
           <button class="btn btn--primary" type="button">변경</button>
         </form>
