@@ -3,7 +3,7 @@
 대학생·부트캠프 수강생을 위한 팀 업무 관리 웹 서비스. 차별점은 변경 이력 기반 팀원별 기여 기록.
 1인 기획·개발, 포트폴리오 목적, 배포까지 완료가 목표.
 
-**현재 단계:** 기획·화면 설계·디자인 가이드·프로토타입·시스템 설계 완료. 개발 프로젝트는 아직 만들지 않음. 일정·배포 환경 미정.
+**현재 단계:** 기획·화면 설계·디자인 가이드·프로토타입·시스템 설계·개발 계획 완료. 개발 프로젝트는 아직 만들지 않음. 일정·배포 환경 미정.
 **기술 스택:** Next.js · Spring Boot · Spring Data JPA · MySQL (docs/architecture.md)
 
 ## 문서 지도
@@ -24,7 +24,7 @@
 | prototype/index.html, styles.css | 정적 프로토타입. JS 없음, `#화면ID`로 화면 전환. `wf-` 클래스는 설명용 |
 | image/ | 디자인 캡처 |
 
-문서 우선순위: 범위는 prd, 기능은 features, 정책은 policies, 화면은 ui-spec, 시각 요소는 design-guide, 기술 구조는 architecture.
+문서 우선순위: 범위는 prd, 기능은 features, 정책은 policies, 화면은 ui-spec, 시각 요소는 design-guide, 기술 구조는 architecture, 데이터베이스는 erd, 요청·응답과 API 동작은 api-spec, 작업 순서와 범위는 development-plan.
 
 ## 공통 규칙
 - 작업 유형(기획/디자인/시스템 설계·개발)에 맞는 규칙을 적용하고, 시작 전에 관련 문서를 먼저 읽는다
@@ -46,6 +46,9 @@
 - 디자인을 바꾸면 design-guide, ui-spec, prototype에 함께 반영한다
 
 ## 시스템 설계·개발
-- 요청을 받으면 진행한다. 기획·디자인 문서와 architecture.md를 기준으로 삼는다
+- 기술 구조는 architecture.md, 데이터베이스 설계는 erd.md, 요청·응답과 API 동작은 api-spec.md를 기준으로 한다
+- 구현할 기능과 권한은 기획 문서(prd, features)와 서비스 정책(policies)을 따른다
+- 구현 작업은 development-plan.md에서 선택한 작업(W-nn)의 범위만 진행한다. 범위 밖의 기능·API·입력 칸은 더하지 않는다
+- 문서끼리 다르거나 설계를 바꿔야 한다면 구현하기 전에 먼저 확인한다. 확인받은 변경은 해당 문서에 먼저 반영한 뒤 구현한다
 - architecture.md 10장의 남은 결정은 사용자에게 선택지를 제시하고 결정을 받는다
 - 완료 기준은 prd 8장(배포 환경 동작, 권한표 서버 테스트, 떠난 팀원·탈퇴 규칙 검증)
