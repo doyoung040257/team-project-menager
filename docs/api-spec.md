@@ -132,8 +132,8 @@
 
 | 상태 | `displayName` 예 |
 |---|---|
-| 현재 팀원 | `김민지`. 팀 안에 같은 이름이 있으면 `김민지 (min***@gmail.com)`(U-4) |
-| 떠난 팀원 | `한지우 (나간 팀원)`(O-1) |
+| 현재 팀원 | `김민지`. 팀에 속했던 사람(떠난 팀원 포함) 중 같은 이름이 있으면 `김민지 (min***@gmail.com)`(U-4, U-37) |
+| 떠난 팀원 | `한지우 (나간 팀원)`(O-1). 같은 이름이 있으면 `한지우 (han***@gmail.com) (나간 팀원)`(U-37) |
 | 다시 참여한 팀원 | `한지우` |
 | 탈퇴한 사용자 | `(탈퇴한 사용자)`(R-A4) |
 
@@ -724,7 +724,7 @@
   | `lock` | object \| null | ✅ | 유효한 잠금이 없으면 `null` |
   | `lock.lockedBy` | Person | ✅ | `task.lock_holder_id` |
   | `lock.lockedByMe` | boolean | ✅ | 내가 잡은 잠금인지 |
-  | `lock.expiresAt` | string(datetime) | ✅ | `task.lock_expires_at`. 남은 시간 표시 여부는 아직 정하지 않음(architecture 10장) |
+  | `lock.expiresAt` | string(datetime) | ✅ | `task.lock_expires_at`. 화면은 남은 시간을 표시하지 않음(ui-spec U-39) |
   | `permissions.canEditContent` | boolean | ✅ | 팀장, 담당자, 현재 팀원인 등록자(P-2) |
   | `permissions.canChangeStatus` | boolean | ✅ | 담당자, 팀장. 미배정이면 팀장만(P-4) |
   | `permissions.canAssign` | boolean | ✅ | 팀장 |
@@ -986,5 +986,5 @@
 ## 10. 남은 것
 
 - **heartbeat가 로그인 유지 기간을 늘릴지:** architecture 10장. API 모양은 바뀌지 않습니다
-- **편집 중 잠금 남은 시간 표시:** 화면 세부. 서버는 `expiresAt`을 이미 보내므로 표시하기로 해도 API는 그대로입니다
-- **완료율 % 반올림 방식:** 화면 세부. 서버는 `done`과 `total`만 보냅니다(6.2)
+- ~~편집 중 잠금 남은 시간 표시~~ → 정함: 표시하지 않음(ui-spec U-39). API는 그대로입니다
+- ~~완료율 % 반올림 방식~~ → 정함: 화면이 버림으로 계산(ui-spec U-38). 서버는 `done`과 `total`만 보냅니다(6.2)

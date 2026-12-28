@@ -229,7 +229,7 @@ erDiagram
   - `ck_users_active_or_withdrawn`: (`withdrawn_at` IS NULL AND `email`·`password_hash`·`name` 모두 NOT NULL) OR (`withdrawn_at` IS NOT NULL AND `email`·`password_hash`·`name`·`last_seen_at`·`last_heartbeat_at` 모두 NULL)
   - `ck_users_name_length`: `name` IS NULL OR CHAR_LENGTH(TRIM(`name`)) BETWEEN 2 AND 20
   - `ck_users_name_no_paren`: `name` IS NULL OR `name` NOT REGEXP '[()（）]' — 이름에 괄호 금지(S-17)
-  - `ck_users_email_lower`: `email` IS NULL OR `email` = LOWER(`email`)
+  - `ck_users_email_lower`: `email` IS NULL OR `email` COLLATE utf8mb4_bin = LOWER(`email`) — 기본 정렬 규칙(`utf8mb4_0900_ai_ci`)은 대소문자를 구분하지 않아, 그냥 비교하면 대문자가 통과합니다(2026-12-28 DB 생성 때 확인)
 
 | 작업 | 규칙 |
 |---|---|

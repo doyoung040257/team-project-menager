@@ -2,9 +2,74 @@
 
 > **기준 문서:** [prd.md](./prd.md) · [features.md](./features.md) · [policies.md](./policies.md) · [ui-spec.md](./ui-spec.md) · [design-guide.md](./design-guide.md) · [architecture.md](./architecture.md) · [erd.md](./erd.md) · [api-spec.md](./api-spec.md) · [prototype](../prototype/index.html)
 > **작성 시점:** 2026-12-23
-> **상태:** 계획 초안. 개발 프로젝트(`frontend/`, `backend/`)는 아직 만들지 않았습니다
+> **상태:** 진행 중(2026-12-28 시작). 지금 진행하는 범위는 0장, 진행 기록은 9장
 > **작업 번호:** W-nn은 이 문서의 작업 번호입니다. 결정 번호(R·D·P·S·O·U·G·T·DB·API)가 아니므로 결정을 새로 만들지 않습니다
 > **원칙:** 이 계획은 기존 문서를 **구현 순서로 다시 묶은 것**입니다. 기능·정책·화면을 더하지 않습니다. 이 문서와 다른 문서가 다르면 다른 문서(CLAUDE.md의 우선순위)가 맞습니다
+
+---
+
+## 0. 현재 단계
+
+### 2026-12-28 업무 기능 (로컬 개발)
+
+**범위:** 처음에는 업무 등록(C1, 6.4)과 목록 조회(C2, 6.3)만 했고, 2026-12-28 사용자 요청으로 아래 작업을 더했습니다. 모두 로그인 없이 같은 임시 저장소로 합니다.
+
+| 작업 | 이번에 하는 것 | 이번에 하지 않는 것 |
+|---|---|---|
+| W-13 나머지 | 6.5 업무 상세(읽기), 등록 이력(`CREATED`), SCR-09 읽기 부분 | 상세의 댓글(`comments`는 항상 `[]`, W-16) |
+| W-14 | 6.9 상태 변경, 6.10 담당자, 6.11 업무 삭제, 상태 드롭다운·담당자 선택·삭제 확인 창 | — |
+| W-15 | 6.6~6.8 편집 잠금·내용 수정, SCR-09 편집 모드·잠김 표시·수정 중단 | — |
+| W-19 | 6.1 내 업무, SCR-05 | "+ 새 팀 만들기"(M-01, W-10) |
+| W-20 | 6.2 대시보드, SCR-06 | — |
+| (W-12 일부) | 5.10 팀원 목록을 읽기 전용으로(담당자 선택 목록용) | 접속 상태·팀장 부재(접속 신호 W-09 전이라 항상 `online: false`, `lastSeenAt: null`, `leaderAbsent: false`), SCR-08 화면 |
+
+| 하는 것 | 하지 않는 것 (다음 개발 단계) |
+|---|---|
+| 로컬 MySQL(`teamplan_dev`) + Spring Data JPA로 저장·조회(2026-12-28 전환, 그전에는 `ArrayList`). 테이블·가상 데이터는 `backend/db` SQL | 배포용 DB, Flyway(T-10) |
+| 업무 등록·목록 API와 SCR-07(업무 탭), M-02(업무 등록) 화면 | 인증(회원가입·로그인·세션) |
+
+**작업 분담**
+
+| 담당 | 내용 |
+|---|---|
+| AI | 프로젝트 구성, DTO, Controller, 데이터 모델, 임시 Repository, 목록 조회 기능, 프론트엔드. 위 표의 추가 작업 전체 |
+| 사용자 | 업무 등록 Service의 핵심 메서드. → 2026-12-28 사용자 요청으로 AI가 작성함. 추가 작업에는 사용자가 직접 작성할 메서드가 없음 |
+
+**이번 단계에서 정한 것 (2026-12-28, 사용자 결정)**
+
+| # | 결정 | api-spec·ui-spec과 다른 점 (다음 단계에서 명세대로 맞춤) |
+|---|---|---|
+| 1 | "요청한 사람"은 `UserRepository.CURRENT_USER_ID`(1번 사용자, 캡스톤 3조 팀장) 상수 | 로그인 세션 대신 상수. 로그인 단계에서 세션 사용자로 바꿈 |
+| 2 | 제목 필수·50자, 마감일 필수는 `@Valid`, 나머지(설명 1,000자, 마감일 오늘 이후, 담당자)는 Service | 제목·마감일 오류는 현재 팀원 확인(404)보다 먼저 400(api-spec 1.3 순서와 다름). 제목은 앞뒤 공백 포함·UTF-16 기준으로 셈(1.4와 다름) |
+| 3 | 실패 응답은 `ApiException` + `@RestControllerAdvice` 하나로 api-spec 1.5 형식 | 없음 |
+| 4 | ~~등록 이력(task_history `CREATED`)은 저장하지 않음~~ → W-13 나머지에서 저장함. 처음 데이터 9개에도 등록 이력을 넣음 | 없음 |
+| 5 | 5.3 팀 머리 API를 읽기 전용으로 더함. ~~M-02 담당자 목록은 6.3 `filterMembers` 사용~~ → 5.10을 더해 M-02·SCR-06 담당자 목록에 씀(아래 9) | ~~담당자 목록에 가린 이메일이 같은 이름일 때만 붙음~~ → U-4대로 항상 붙음 |
+| 6 | 편집 잠금 남은 시간은 표시하지 않음(5장 ④, ui-spec U-39) | 없음 |
+| 7 | 완료율은 "40% 완료 12 / 전체 30" + 가로 막대, % 버림(5장 ⑤, ui-spec U-38) | 없음 |
+| 8 | 요청한 사람은 결정 1대로 1번에 고정. 여러 사람이 필요한 확인(다른 사람의 잠금, 등록자·담당자·팀원별 권한)은 화면 대신 서버 테스트로 함 | 화면에서는 팀장(팀 1)과 팀원(팀 2) 시점만 볼 수 있음 |
+| 9 | 5.10 팀원 목록을 읽기 전용으로 더함 | 접속 상태·팀장 부재는 고정값(위 표) |
+| 10 | ~~모든 변경 Service 메서드를 `synchronized`로 두어 차례로 처리~~ → 2026-12-28 JPA 전환 때 `@Transactional` + 팀 행 → 업무 행 쓰기 잠금(architecture T-18)으로 바꿈 | 완료 |
+| 11 | 서버 자동 테스트(JUnit)는 기능을 만든 뒤 따로 작성(사용자 지시) | prd 8장 권한표 테스트는 아직 없음 |
+
+**진행 상황**
+- 백엔드: 만듦(Spring Boot 4.1.4, ArrayList 저장소, API 6.3·5.3·6.4). `TaskService.createTask`까지 작성(사용자 요청으로 AI가 작성)
+- 프론트엔드: JavaScript로 다시 만듦. SCR-07 업무 탭(필터·정렬·빈 상태·좁은 화면), M-02 업무 등록. 대시보드·팀 탭·내 업무는 "아직 만들지 않았습니다" 자리
+- 확인(등록·목록까지): API 응답을 명세와 대조(조회·검증 38개, 등록 28개)하고, 브라우저(headless Edge)에서 화면 흐름 28개를 확인함. 자동 테스트 코드는 아직 없음
+- 추가 작업(2026-12-28): W-13 나머지·W-14·W-15·W-19·W-20과 5.10 읽기 전용을 백엔드·프론트엔드에 만듦. API 응답을 명세와 대조(91개)하고, 브라우저(headless Edge)에서 화면 흐름 58개를 확인함. 서버 자동 테스트(JUnit)는 아직 없음
+
+**구현하며 정한 작은 것 (2026-12-28)**
+- 등록할 때 제목·설명은 앞뒤 공백을 지우고 저장합니다. 설명 1,000자는 지운 뒤 글자 수(이모지도 한 글자, api-spec 1.4)로 셉니다. 제목 50자 검사는 결정 2대로 `@Size`(지우기 전, UTF-16)입니다
+- 설명·마감일·담당자 오류는 한 번에 모아 칸별로 보냅니다
+- 500개 한도 확인과 저장이 겹치지 않도록 `createTask`는 한도를 세기 전에 팀 행을 쓰기 잠금으로 읽습니다(api-spec 1.3, T-18. 2026-12-28 전에는 `synchronized`)
+- 화면의 "나"(담당자 필터)는 백엔드 `CURRENT_USER_ID`와 같은 상수(`frontend/lib/currentUser.js`)입니다. 로그인 단계에서 `GET /auth/me`로 바꿉니다
+- 왼쪽 메뉴의 내 팀 목록·"+ 새 팀"·계정 메뉴는 없습니다(5.1 API가 범위 밖). 팀 화면은 주소(`/teams/1/tasks`)로 엽니다
+- 담당자 변경 요청에 `assigneeId` 키가 없으면 칸별 오류 없이 400입니다(명세에 칸 문구가 없음)
+- 주소의 id가 숫자가 아니면 404, 쿼리 값(`includeDone=abc`)이 틀리면 400입니다
+- 업무 상세에서 편집 중에 다른 화면으로 가면 잠금을 풉니다(다른 사람이 10분을 기다리지 않게)
+- 내 업무의 요약 숫자는 처음에는 서버 값과 같고, 상태를 바꾸면 화면의 행으로 다시 셉니다. 바꾼 행은 화면을 다시 열기 전까지 원래 구역에 남습니다(ui-spec 6.5)
+- 내 업무의 "+ 새 팀 만들기"(M-01)는 W-10에서 붙입니다. 지금 빈 화면에는 문구만 있습니다
+- 대시보드는 업무를 등록하면 다시 불러옵니다. 팀원 이름을 누르면 `/teams/{id}/tasks?assignee={userId}`로 가서 담당자 필터가 정해집니다
+- 개발 서버는 `localhost:3000`으로 엽니다. `127.0.0.1:3000`으로 열면 Next.js가 개발용 스크립트를 막아 화면이 "불러오는 중…"에서 멈춥니다
 
 ---
 
@@ -97,10 +162,10 @@ graph TD
 ### 단계 1. 기반
 
 #### W-01 저장소 구성과 프로젝트 생성
-- **범위:** `backend/`(Spring Boot), `frontend/`(Next.js App Router, TypeScript) 프로젝트를 만들고, 루트에 `.gitignore`와 실행 방법을 담은 `README.md`를 둡니다. `docs/`, `prototype/`, `image/`, `CLAUDE.md`는 그대로 둡니다
+- **범위:** `backend/`(Spring Boot), `frontend/`(Next.js App Router, JavaScript) 프로젝트를 만들고, 루트에 `.gitignore`와 실행 방법을 담은 `README.md`를 둡니다. `docs/`, `prototype/`, `image/`, `CLAUDE.md`는 그대로 둡니다
   - backend 의존성: Web, Security, Data JPA, Validation, MySQL Driver, Flyway(MySQL), Spring Session JDBC, 테스트
   - frontend: `next.config`의 rewrites `/api/:path*` → 백엔드 주소(환경 변수)
-  - 설정 파일: `application.yml`(공통), `application-local.yml`(DB 주소, 비밀번호는 환경 변수), `application-test.yml`(`teamplan_test`), `application-admin.yml`(웹 서버 끔)
+  - 설정 파일: `application.yml`(공통, 기본 프로필 `local`, DB 비밀번호는 환경 변수 `DB_PASSWORD` 또는 저장소에 올리지 않는 `local-secrets.properties`), `application-test.yml`(`teamplan_test`), `application-admin.yml`(웹 서버 끔, W-21)
 - **참고 문서:** architecture 1장, 8장, T-6, T-10, T-11, T-15
 - **코드 영역:** `backend/` 빌드 파일·설정, `frontend/` 설정, 루트 `.gitignore`, `README.md`
 - **먼저 끝낼 작업:** W-00의 "프로젝트 생성 값" 결정(5장 ①)
@@ -319,11 +384,11 @@ graph TD
 
 | # | 결정할 내용 | 선택지 (추천) | 언제까지 | 근거 |
 |---|---|---|---|---|
-| ① | 프로젝트 생성 값 | Java 21, Spring Boot 3.x 최신, Gradle, Node LTS, Next.js App Router + TypeScript, npm, 기본 패키지 이름 (추천: 이대로. 오래 지원되는 버전이고 문서의 설계와 맞음) | W-01 전 | architecture에 버전과 빌드 도구가 없음 |
-| ② | 접속 신호가 로그인 유지 기간(14일)을 늘릴지 | ① 늘린다 ② 늘리지 않는다 | W-05 전 | architecture 10장 |
-| ③ | 가린 이메일을 붙일 "같은 이름"의 범위 | 현재 팀원끼리만 / 떠난 팀원 포함 | W-04 전 | api-spec 2.1, U-4. 떠난 같은 이름 두 명이 이력에서 구분되지 않을 수 있음 |
-| ④ | 편집 잠금 남은 시간 표시 | 표시한다 / 하지 않는다 | W-15 전 | architecture 10장, ui-spec 9장 |
-| ⑤ | 완료율 표기와 반올림 | ui-spec 6.7 "완료 12 / 전체 30 (40%)" 또는 prototype "36% 완료 4 / 전체 11", 반올림 또는 버림 | W-20 전 | ui-spec 6.7과 prototype이 다름, api-spec 10장 |
+| ① | ~~프로젝트 생성 값~~ | **결정(2026-12-28): architecture T-20** — Java 21, Spring Boot 4.2.1(3.x는 더 이상 제공되지 않음), Gradle, Next.js 16.5 App Router + TypeScript, npm, 패키지 `com.teamplan` | W-01 전 | 완료 |
+| ② | ~~접속 신호가 로그인 유지 기간(14일)을 늘릴지~~ | **결정(2026-12-28): 늘린다, architecture T-19** | W-05 전 | 완료 |
+| ③ | ~~가린 이메일을 붙일 "같은 이름"의 범위~~ | **결정(2026-12-28): 떠난 팀원 포함, ui-spec U-37** | W-04 전 | 완료 |
+| ④ | ~~편집 잠금 남은 시간 표시~~ | **결정(2026-12-28): 표시하지 않는다, ui-spec U-39** | W-15 전 | 완료 |
+| ⑤ | ~~완료율 표기와 반올림~~ | **결정(2026-12-28): "40% 완료 12 / 전체 30" + 가로 막대(prototype 형식), % 버림, ui-spec U-38** | W-20 전 | 완료 |
 | ⑥ | 배포 구성 | 같은 도메인 아래 프론트와 `/api`, 배포할 곳 | W-23 전 | architecture 10장, prd 8장 |
 | ⑦ | 약관 위반 콘텐츠 삭제 방법 | 운영자 명령 추가 등 | W-21 전 (또는 배포 전) | prd R-O2, architecture 3.6 |
 | ⑧ | 약관·개인정보 문구, 운영 문의 이메일 | — | W-23 전 | prd 10장 운영 준비 |
@@ -342,7 +407,7 @@ graph TD
 team-project-menager/
 ├── CLAUDE.md
 ├── README.md                  실행 방법(MySQL 준비, 백엔드·프론트 실행, 환경 변수 목록)
-├── .gitignore                 node_modules, .next, build, .gradle, .env*.local, application-local의 비밀값
+├── .gitignore                 node_modules, .next, build, .gradle, .env*, local-secrets.properties
 ├── docs/                      기획·설계 문서 (기존 + development-plan.md)
 ├── prototype/                 정적 프로토타입 (보존, 화면 비교용)
 ├── image/                     디자인 캡처 (보존)
@@ -367,14 +432,14 @@ team-project-menager/
 │       │   │   └── common/        security, exception, time, validation, display (W-04, W-05)
 │       │   │      각 도메인 안: XxxController, XxxService, XxxRepository, Entity, dto/ (record)
 │       │   └── resources/
-│       │       ├── application.yml, application-local.yml, application-test.yml, application-admin.yml
+│       │       ├── application.yml, application-test.yml, application-admin.yml
 │       │       └── db/migration/   V1__init.sql, V2__spring_session.sql, 이후 V3__...
 │       └── test/java/<기본 패키지>/teamplan/
 │           ├── support/           테스트 데이터 만들기, 고정 Clock, 로그인한 요청 도우미
 │           └── <도메인>/          API 테스트, Service 테스트 (권한표는 permission/ 에 모음)
 │
-└── frontend/                  Next.js (App Router, TypeScript)
-    ├── package.json, next.config.ts(rewrites), tsconfig.json, .env.local(올리지 않음)
+└── frontend/                  Next.js (App Router, JavaScript)
+    ├── package.json, next.config.mjs(rewrites), jsconfig.json(@/ 경로), .env.local(올리지 않음)
     ├── public/fonts/          Pretendard
     ├── app/
     │   ├── (auth)/login, (auth)/signup        SCR-01, SCR-02
@@ -394,7 +459,6 @@ team-project-menager/
     │   └── my-tasks, dashboard, tasks, members, task-detail, account, team   화면 부분, 모달 M-01~M-04
     ├── lib/
     │   ├── api/           fetch 래퍼, 오류 처리, 기능별 호출 함수 (api-spec 절 번호 순)
-    │   ├── types/         요청·응답 타입 (api-spec과 같은 이름)
     │   └── format/        날짜·시각·상대 시간
     └── styles/            디자인 변수(design-guide 11장), 전역 스타일
 ```
@@ -453,3 +517,38 @@ CLAUDE.md와 docs/development-plan.md의 W-nn을 읽고 그 작업만 구현해 
 화면 대응: SCR-01~03 W-08 / SCR-04 W-11 / SCR-05 W-19 / SCR-06 W-20 / SCR-07 W-13·W-14 / SCR-08 W-10·W-11·W-12·W-17 / SCR-09 W-13~W-16 / SCR-10 W-09·W-18 / M-01 W-10 / M-02 W-13 / M-03 W-14·W-15·W-17 / M-04 W-18 / E-01~E-04 W-06·W-08
 
 prd 6.2에서 보류한 기능(이메일 인증, 비밀번호 찾기, 칸반, 기여도 요약, 소셜 로그인, 알림 등)은 어느 작업에도 넣지 않았습니다.
+
+---
+
+## 9. 진행 기록
+
+### 2026-12-28 업무 등록·목록을 웹으로 연결 (W-13 일부, 사용자 선택 "가")
+
+> **폐기:** 아래 기록의 백엔드(MySQL·JPA·인증 포함)는 사용자가 지웠고, 0장 범위로 다시 만들었습니다. 결정(T-19, U-37, 등록순)과 문서 수정은 그대로 유효합니다. 프론트엔드는 아직 남아 있습니다
+
+팀·초대 화면(W-10, W-11)보다 먼저 업무 등록·목록을 확인하려고, 앞선 작업 중 필요한 부분만 만들었습니다.
+
+| 작업 | 한 것 | 남은 것 |
+|---|---|---|
+| W-01 | `backend/`, `frontend/` 생성, 루트 README, rewrites 프록시 | `application-admin.yml`(W-21) |
+| W-02 | Flyway V1(erd 전체 테이블), V2(세션 테이블) | — |
+| W-03 | Entity: User, AttemptFailure, Team, TeamMember, Task, TaskHistory | Comment Entity(W-16) |
+| W-04 | 오류 형식·예외 변환, Clock·DeadlineCalculator, EmailMasker, 표시 이름(TeamPeople) | — |
+| W-05 | Spring Security(세션 쿠키, CSRF, 401·403 JSON, 탈퇴 계정 거부) | 신뢰 프록시 IP(T-16, W-11 전) |
+| W-06 | 디자인 변수·공통 스타일(prototype에서 옮김), Pretendard, fetch 래퍼, 공통 요소 일부 | 나머지 공통 요소는 쓰는 화면에서 |
+| W-07 | API 4.1~4.4(가입·로그인·로그아웃·내 정보), 로그인 5회 제한 | — |
+| W-08 | SCR-01 로그인 화면, 공통 틀(왼쪽 메뉴·계정 메뉴) | SCR-02·03, 초대 안내, "+ 새 팀"·계정 설정 링크 |
+| W-10·W-12 | 읽기 API만: 5.1 내 팀 목록, 5.3 팀 머리, 5.10 팀원 목록 | 팀 만들기·수정, SCR-08 화면 |
+| W-13 | API 6.3·6.4, SCR-07 업무 탭(필터·정렬·빈 상태·좁은 화면), M-02 업무 등록 | 6.5 업무 상세, SCR-09 |
+
+**임시로 둔 것 (해당 작업에서 바꿈)**
+- `backend/dev/seed-local.sql`: 팀·팀원을 만들 화면이 없어 로컬 DB에 넣는 확인용 데이터. W-11 뒤에 지웁니다
+- SCR-07 상태는 모두 읽기 전용 알약으로 보여 줍니다. 상태 드롭다운(U-12)은 W-14에서 붙입니다
+- SCR-05 내 업무, SCR-06 대시보드, SCR-08 팀 탭 자리에는 "아직 만들지 않았습니다" 안내를 둡니다
+- 업무 제목 링크(`/tasks/{id}`)는 SCR-09(W-13 나머지)를 만들 때까지 열리지 않습니다
+
+**구현하며 정한 작은 것**
+- "등록순" 정렬은 먼저 등록한 업무가 위(오래된 순)입니다
+- 담당자 필터의 "현재 팀원별" 목록에서 나는 빼고 보여 줍니다("나" 선택지가 따로 있음, prototype과 같음)
+- 마감일 선택은 브라우저 날짜 선택기(`type="date"`)를 씁니다. 표시 형식은 브라우저 언어 설정을 따릅니다(U-32와 다를 수 있음)
+

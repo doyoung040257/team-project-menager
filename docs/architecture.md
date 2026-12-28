@@ -3,8 +3,9 @@
 > **기준 문서:** [prd.md](./prd.md) · [features.md](./features.md) · [policies.md](./policies.md) · [ui-spec.md](./ui-spec.md) · [design-guide.md](./design-guide.md) · `prototype/`
 > **기술 스택:** Next.js(프론트엔드) · Spring Boot(백엔드) · Spring Data JPA · MySQL
 > **작성 시점:** 2026-12-23
-> **상태:** 설계 확정(개발 시 결정할 내용 T-1~T-18 결정, 2026-12-23). 개발 프로젝트는 아직 만들지 않았습니다. 남은 결정은 10장에 있습니다
+> **상태:** 설계 확정(개발 시 결정할 내용 T-1~T-20 결정, 2026-12-23). 개발 프로젝트는 아직 만들지 않았습니다. 남은 결정은 10장에 있습니다
 > **결정 번호:** T-n은 이 문서에서 내린 기술 결정입니다(0장)
+> **개정 (2026-12-28, 개발 시작):** T-19(접속 신호와 로그인 유지), T-20(프로젝트 생성 값), 8.1 비밀번호 설정 방식. 10장에서 heartbeat 결정 삭제
 > **개정 (2026-12-23, 보안 검토):** T-16~T-18 추가, 실패 기록(2.1 AttemptFailure), 오류 처리(3.4), 보안(3.5), 화면 규칙(5.2), 잠금 획득 조건(6.2), 동시 변경(6.7)
 > **범위 원칙:** 추가 서버(Redis, 메시지 큐, WebSocket 서버, 별도 인증 서버)는 두지 않습니다. 접속 상태, 편집 잠금, 로그인 제한, 세션은 MySQL과 주기적인 HTTP 요청으로 처리합니다. 추가하는 것은 Spring 라이브러리(Spring Security, Spring Session JDBC, Flyway)뿐입니다
 > **기획 문서 반영:** 팀 색(G-3·G-5·G-6), 대시보드 숫자 카드(G-2), 이 문서의 T-3·T-4·T-5·T-8·T-9·T-14를 2026-12-23에 prd·features·policies·ui-spec에 반영했습니다(10.1, ui-spec 8.4)
@@ -33,6 +34,9 @@
 | T-16 | **접속 IP는 Next.js가 붙여 보내는 `X-Forwarded-For`에서 읽습니다.** Spring은 바로 앞의 Next.js(로컬은 `localhost`, 배포 때는 그 서버 주소)만 믿고(`server.forward-headers-strategy` + 신뢰 프록시 목록), 그 밖에서 온 헤더는 무시합니다 | 프록시(T-6) 뒤에서는 모든 요청이 Next.js 주소로 보여, 그대로 세면 한 사람의 실패로 모두가 막힙니다. 아무나 헤더를 꾸며 제한을 피하지도 못하게 합니다 | S-18 |
 | T-17 | **24시간 지난 실패 기록은 하루 한 번 백엔드 안의 예약 작업(`@Scheduled`)이 지웁니다.** 지우기 전이라도 24시간 지난 행은 없는 것으로 봅니다 | 추가 서버 없이 보관 기간(O-12)을 지킵니다 | O-12 |
 | T-18 | **팀 데이터를 바꾸는 처리는 `team` 행을 먼저 잠그고(`SELECT … FOR UPDATE`), 바꿀 `task`도 쓰기 잠금(`PESSIMISTIC_WRITE`)으로 읽습니다.** 잠그는 순서는 team → users → task입니다 | 같은 업무를 동시에 바꿀 때 한쪽 변경이 사라지거나, 떠난 팀원이 미완료 업무의 담당자로 남는 일을 막습니다(6.7). 팀원이 최대 10명이라 기다림이 거의 없습니다 | S-13, R-M5, O-8 |
+| T-19 | **접속 신호(heartbeat)도 사용으로 셉니다.** 화면을 열어 두는 동안 로그인 유지 기간(T-3)이 계속 늘어납니다. Spring Session 기본 동작 그대로입니다 | 며칠에 한 번 들어오는 서비스에서 탭을 열어 둔 채 로그아웃되는 불편이 없고, 따로 만들 것이 없습니다 (2026-12-28, 추천안 선택) | T-3, T-9 |
+| T-20 | **프로젝트 생성 값:** 백엔드는 Java 21, Spring Boot 4.1.4(Gradle Groovy, 기본 패키지 `com.teamplan`), Lombok. 패키지는 controller·service·repository·dto·entity로 나눕니다. 프론트엔드는 CLAUDE.md 개발 규칙에 따라 Next.js 16.5 App Router + JavaScript(npm)로 만들었습니다 | 사용자가 정한 CLAUDE.md 개발 규칙. 4.1.x 중 Spring Initializr가 제공하는 정식 버전이 4.1.4입니다 (2026-12-28 개정) | 8장, development-plan 0장 |
+| T-21 | **JPA Entity는 FK를 `Long` id 필드로 매핑하고 `@ManyToOne` 등 연관관계는 두지 않습니다.** Entity는 users·team·team_member·task·task_history 5개이며 컬럼 이름을 `@Column(name)`으로 적고, 정해진 값은 `@Enumerated(EnumType.STRING)`입니다. `team_member.leader_team_id`는 매핑하지 않습니다(erd DB-6). comment·attempt_failure Entity는 그 기능(W-16, 로그인)을 만들 때 더합니다 | 기존 데이터 모델과 Service 코드를 그대로 쓰고, 지연 로딩·N+1 같은 연관관계 문제를 만들지 않습니다. 화면에 필요한 사람 정보는 지금처럼 Service가 id로 찾아 붙입니다 (2026-12-28, 사용자 지시: 불필요한 연관관계 금지) | erd 1.2, CLAUDE.md 개발 규칙 |
 
 ---
 
@@ -382,7 +386,7 @@ frontend/
 팀장 "수정 중단시키기" → DELETE /lock → 해제 (토큰이 바뀌므로 원래 사람의 저장은 LOCK_LOST)
 ```
 
-- 잠금은 잠근 시각부터 **10분** 뒤에 만료됩니다(T-8). 편집 화면에 남은 시간을 표시할지는 화면 세부로 남깁니다
+- 잠금은 잠근 시각부터 **10분** 뒤에 만료됩니다(T-8). 편집 화면에 남은 시간은 표시하지 않습니다(ui-spec U-39)
 - **만료는 따로 실행되는 작업 없이** 요청이 올 때 `lockExpiresAt`과 현재 시각을 비교해 판단합니다
 - **획득은 조건부 update 한 번**으로 합니다. "잠금이 없거나, 만료됐거나, 내 잠금인 경우에만 내 것으로 바꾼다"는 조건이어서(내가 다른 탭에서 잡은 잠금은 새 토큰으로 바뀌어 이전 탭의 저장이 LOCK_LOST가 됨), 두 사람이 동시에 눌러도 한 명만 성공합니다
 - 떠난 팀원 처리(B10)는 잠금을 확인하지 않고 담당자를 비우고, 떠나는 사람이 잡은 잠금을 풉니다(U-25)
@@ -470,7 +474,7 @@ JPA는 불러온 Entity의 모든 칸을 한꺼번에 저장하고, 권한·잠�
 | 대상 | 주소 | 설정 |
 |---|---|---|
 | MySQL | `localhost:3306` | 개발 DB `teamplan`, 테스트 DB `teamplan_test`(T-11), 개발용 계정. 문자셋 `utf8mb4` |
-| Spring Boot | `localhost:8080` | 프로필 `local`. `application-local.yml`에 datasource를 두고, DB 비밀번호는 환경 변수로 받습니다(저장소에 올리지 않음). 실행할 때 Flyway가 테이블을 만들거나 바꿉니다(T-10) |
+| Spring Boot | `localhost:8080` | 기본 프로필 `local`. datasource는 `application.yml`에 두고, DB 비밀번호는 환경 변수 `DB_PASSWORD`나 저장소에 올리지 않는 `backend/local-secrets.properties`로 받습니다. 실행할 때 Flyway가 테이블을 만들거나 바꿉니다(T-10) |
 | Next.js | `localhost:3000` | `next.config`의 rewrites로 `/api/:path*`를 `http://localhost:8080/api/:path*`로 넘깁니다. 백엔드 주소는 환경 변수로 둡니다 |
 
 ```
@@ -520,12 +524,11 @@ prd 8장의 완료 기준을 테스트로 연결합니다. 테스트는 로컬 M
 
 ## 10. 남은 결정
 
-T-1~T-18은 0장에서 정했습니다. 아래는 아직 정하지 않은 내용입니다.
+T-1~T-20은 0장에서 정했습니다. 아래는 아직 정하지 않은 내용입니다.
 
 | 결정할 내용 | 선택지 | 언제 |
 |---|---|---|
-| heartbeat가 로그인 유지 기간(T-3)을 늘릴지 | ① 늘린다(화면을 열어 두면 계속 로그인) ② 늘리지 않는다(실제 조작만 사용으로 셈) | 인증 구현 전. ①은 기본 동작 그대로이고, ②는 heartbeat 요청을 세션 갱신에서 빼는 처리가 필요합니다 |
-| 편집 중 잠금 남은 시간 표시 | 표시한다 / 표시하지 않는다 | SCR-09 구현 전(화면 세부, ui-spec) |
+| ~~편집 중 잠금 남은 시간 표시~~ | 정함(2026-12-28): 표시하지 않는다(ui-spec U-39) | — |
 | 배포 구성 | 같은 도메인 아래 프론트와 `/api`를 둘지, 배포할 곳 | 배포 단계. 같은 도메인으로 두면 로컬과 같은 구조(T-6)를 유지합니다 |
 | 데이터 캐시 라이브러리 | 쓰지 않음(React 상태) / 쓴다 | 화면이 늘어나 같은 데이터를 여러 곳에서 다시 불러오는 일이 많아지면 검토 |
 | 약관 버전 관리 | 동의 시각(T-14)에 약관 버전 추가 | 약관을 처음 바꿀 때 |

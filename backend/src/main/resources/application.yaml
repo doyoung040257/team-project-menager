@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: teamplan
+
+  # 로컬 MySQL (backend/db 스크립트로 만든 teamplan_dev). 시각은 UTC로 저장(erd 2장)
+  datasource:
+    url: jdbc:mysql://localhost:3306/teamplan_dev?connectionTimeZone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:0000}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate          # 테이블은 SQL 스크립트로만 만들고, JPA는 매핑만 검사
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  sql:
+    init:
+      mode: never                 # schema.sql·data.sql 자동 실행 안 함
+
+# 현재 PC에서만 접속 (루프백 주소)
+server:
+  address: 127.0.0.1
+  port: 8080
