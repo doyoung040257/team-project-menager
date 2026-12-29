@@ -19,7 +19,8 @@ const SECTIONS = [
 
 /**
  * SCR-05 내 업무 (ui-spec 6.5, E1): 지금 속한 팀에서 나에게 배정된 업무.
- * 상태를 바꿔도 화면을 다시 열기 전까지 그 행은 원래 구역에 남겨 둡니다(실수로 바꾼 것을 바로 되돌릴 수 있게).
+ * 상태를 바꾸면 이동하지 않고 이 화면에서 값과 배지만 바꿉니다(U-43). 화면을 다시 열기 전까지 그 행은 원래 구역에 남겨 둡니다
+ * (실수로 바꾼 것을 바로 되돌릴 수 있게). 실패하면 원래 상태를 두고 오류를 안내합니다.
  */
 export default function MyTasks() {
   const showToast = useToast();
@@ -52,7 +53,7 @@ export default function MyTasks() {
     setSavingId(task.id);
     try {
       const row = await changeStatus(task.id, newStatus);
-      // 안내 메시지 없이 값과 배지만 바꿉니다(ui-spec 6.5). 구역(section)은 그대로 둡니다
+      // 안내 메시지 없이 값과 배지만 바꿉니다(ui-spec 6.5, U-43). 구역(section)은 그대로 둡니다
       setData((current) => ({
         ...current,
         tasks: current.tasks.map((item) =>
@@ -60,6 +61,7 @@ export default function MyTasks() {
         ),
       }));
     } catch (error) {
+      // 실패하면 드롭다운은 원래 값으로 남고(값을 응답으로만 바꿈) 오류를 안내합니다
       if (error.code === "TASK_LOCKED") {
         showToast(error.message);
       } else if (error.code === "FORBIDDEN" || error.code === "NOT_FOUND") {

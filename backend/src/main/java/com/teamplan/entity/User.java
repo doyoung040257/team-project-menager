@@ -45,6 +45,31 @@ public class User {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /**
+     * 회원가입 (A1). 동의 시각은 세 동의를 함께 받은 지금(T-14), 접속 신호도 지금입니다(api-spec 4.1).
+     * 이메일은 소문자, 비밀번호는 BCrypt 해시로 받습니다. 팀·관리자 권한은 여기서 주지 않습니다
+     */
+    public static User signUp(String email, String passwordHash, String name, Instant now) {
+        User user = new User();
+        user.email = email;
+        user.passwordHash = passwordHash;
+        user.name = name;
+        user.agreedAt = now;
+        user.lastHeartbeatAt = now;
+        user.createdAt = now;
+        return user;
+    }
+
+    /** 로그인 성공 (api-spec 4.2) */
+    public void recordLogin(Instant now) {
+        this.lastHeartbeatAt = now;
+    }
+
+    /** 로그아웃 (api-spec 4.3). 이 뒤로는 "접속 중"이 아닙니다 */
+    public void recordLogout(Instant now) {
+        this.lastSeenAt = now;
+    }
+
     public boolean isWithdrawn() {
         return withdrawnAt != null;
     }

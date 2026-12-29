@@ -47,8 +47,10 @@ npm install
 npm run dev
 ```
 
-- 백엔드를 먼저 켜고 http://localhost:3000 을 엽니다
+- 백엔드를 먼저 켜고 http://localhost:3000 을 엽니다. 로그인 화면이 먼저 나옵니다
+  - 처음 데이터 계정: `minji@example.com` 등(backend/db/README.md), 비밀번호 `teamplan1234!`
+  - 로그인은 HttpOnly 쿠키로 유지되어 새로 고쳐도 60분 동안 풀리지 않습니다(ui-spec U-40)
   - `/` 내 업무, `/teams/1` 대시보드, `/teams/1/tasks` 업무 목록, `/tasks/1` 업무 상세
-  - 팀 1은 팀장 시점, 팀 2(`/teams/2`)는 팀원 시점입니다
+  - 김민지로 로그인하면 팀 1은 팀장 시점, 팀 2(`/teams/2`)는 팀원 시점입니다
 - `127.0.0.1:3000`이 아니라 `localhost:3000`으로 엽니다. Next.js 개발 서버가 다른 주소에서 온 개발용 요청을 막아 화면이 멈춥니다
 - 백엔드 주소를 바꾸려면 `.env.local`에 `BACKEND_URL`을 둡니다(`.env.example` 참고)

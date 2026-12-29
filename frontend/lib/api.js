@@ -1,3 +1,5 @@
+import { notifyUnauthorized } from "@/lib/auth";
+
 /** 처리 실패 문구 (E-04). 네트워크 오류나 JSON이 아닌 응답도 이 문구로 보여 줍니다 */
 export const PROCESS_FAILED_MESSAGE = "처리하지 못했습니다. 아무것도 바뀌지 않았으니 다시 시도해 주세요";
 
@@ -14,10 +16,12 @@ export class ApiError extends Error {
 
 /**
  * 모든 API 호출이 거치는 fetch 함수. 실패 응답은 ApiError로 던집니다.
- * 로그인·CSRF(api-spec 1.3)는 인증 단계에서 붙입니다(development-plan 0장).
+ * 로그인 토큰은 HttpOnly 쿠키라 브라우저가 같은 출처 요청에 자동으로 싣습니다(api-spec 1.3, architecture T-22).
+ * 401 UNAUTHENTICATED(쿠키 없음·만료·위조·탈퇴)이면 로그인 화면으로 보냅니다(U-40).
+ * 로그인 실패(LOGIN_FAILED)도 401이지만 코드가 달라 이동하지 않습니다.
  */
 export async function request(path, method = "GET", body) {
-  const options = { method, headers: { Accept: "application/json" }, cache: "no-store" };
+  const options = { method, headers: { Accept: "application/json" }, cache: "no-store", credentials: "same-origin" };
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
@@ -38,12 +42,35 @@ export async function request(path, method = "GET", body) {
   }
 
   if (!response.ok) {
+    if (response.status === 401 && data && data.code === "UNAUTHENTICATED") {
+      notifyUnauthorized();
+    }
     if (data && typeof data.code === "string") {
       throw new ApiError(response.status, data);
     }
     throw new ApiError(response.status, { code: "PROCESS_FAILED", message: PROCESS_FAILED_MESSAGE });
   }
   return data;
+}
+
+/** 4.1 회원가입. 로그인 쿠키는 주지 않으므로 로그인 화면으로 갑니다(U-41) */
+export function signUp(form) {
+  return request("/auth/signup", "POST", form);
+}
+
+/** 4.2 로그인. 서버가 HttpOnly 쿠키를 주고, 본문은 내 정보 { id, email, name } (api-spec API-7) */
+export function login(email, password) {
+  return request("/auth/login", "POST", { email, password });
+}
+
+/** 4.3 로그아웃. 서버가 로그인 쿠키를 지웁니다 */
+export function logout() {
+  return request("/auth/logout", "POST");
+}
+
+/** 4.4 내 정보. 새로 고친 뒤 로그인 여부와 이름 확인(U-40) */
+export function getMe() {
+  return request("/auth/me");
 }
 
 /** 6.1 내 업무 */

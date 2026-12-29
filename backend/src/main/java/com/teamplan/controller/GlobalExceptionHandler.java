@@ -13,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -67,6 +69,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class})
     public ResponseEntity<ErrorResponse> handleNotFound(Exception e) {
         return toResponse(ErrorCode.NOT_FOUND, ErrorCode.NOT_FOUND.getDefaultMessage(), new ArrayList<>(), null);
+    }
+
+    /** 토큰이 없거나 만료·위조됨, 탈퇴한 계정 (SecurityConfig의 인증 실패 처리기가 넘김). 토큰 내용은 남기지 않습니다 */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleUnauthenticated(AuthenticationException e) {
+        return toResponse(ErrorCode.UNAUTHENTICATED, ErrorCode.UNAUTHENTICATED.getDefaultMessage(), new ArrayList<>(),
+                null);
+    }
+
+    /** 접근 거부 (SecurityConfig의 접근 거부 처리기가 넘김) */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException e) {
+        return toResponse(ErrorCode.FORBIDDEN, ErrorCode.FORBIDDEN.getDefaultMessage(), new ArrayList<>(), null);
     }
 
     /** 그 밖의 서버 오류 (E-04). 요청 내용은 로그에 남기지 않습니다 */

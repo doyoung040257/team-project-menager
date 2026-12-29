@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { changeStatus, getTeamTasks, PROCESS_FAILED_MESSAGE } from "@/lib/api";
-import { CURRENT_USER_ID } from "@/lib/currentUser";
+import { useCurrentUser } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { needsLeftAssigneeConfirm } from "@/lib/taskRules";
 import { useTeam } from "@/components/team/TeamContext";
@@ -32,12 +32,12 @@ function compareByCreated(a, b) {
 }
 
 /** 담당자 필터: ALL 전체 / ME 나 / UNASSIGNED 미배정 / 숫자 현재 팀원 (U-17) */
-function matchesAssignee(task, assigneeFilter) {
+function matchesAssignee(task, assigneeFilter, myId) {
   if (assigneeFilter === "ALL") {
     return true;
   }
   if (assigneeFilter === "ME") {
-    return task.assignee !== null && task.assignee.userId === CURRENT_USER_ID;
+    return task.assignee !== null && task.assignee.userId === myId;
   }
   if (assigneeFilter === "UNASSIGNED") {
     return task.assignee === null;
@@ -46,11 +46,11 @@ function matchesAssignee(task, assigneeFilter) {
 }
 
 /** 대시보드의 팀원 이름에서 넘어오면 ?assignee=userId로 담당자 필터를 정합니다(ui-spec 6.7) */
-function initialAssigneeFilter(value) {
+function initialAssigneeFilter(value, myId) {
   if (!value) {
     return "ALL";
   }
-  if (Number(value) === CURRENT_USER_ID) {
+  if (Number(value) === myId) {
     return "ME";
   }
   return value;
@@ -65,11 +65,13 @@ export default function TeamTasks() {
   const searchParams = useSearchParams();
   const { createdTasks, openCreateTask, markNotFound, reloadTeam } = useTeam();
   const showToast = useToast();
+  // 공통 틀(AppShell)이 로그인한 경우에만 이 화면을 그립니다. "나" = 로그인한 사람(U-40)
+  const myId = useCurrentUser().id;
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
   const [reloadCount, setReloadCount] = useState(0);
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [assigneeFilter, setAssigneeFilter] = useState(() => initialAssigneeFilter(searchParams.get("assignee")));
+  const [assigneeFilter, setAssigneeFilter] = useState(() => initialAssigneeFilter(searchParams.get("assignee"), myId));
   const [sort, setSort] = useState("DUE");
   const [savingId, setSavingId] = useState(null);
   const [confirm, setConfirm] = useState(null);
@@ -100,24 +102,6 @@ export default function TeamTasks() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [teamId, reloadCount]);
 
-  /** 서버가 돌려준 한 줄로 바꿉니다. 방금 등록해 아직 목록에 없는 업무면 더합니다 */
-  function replaceTask(row) {
-    setData((current) => {
-      let found = false;
-      const tasks = current.tasks.map((task) => {
-        if (task.id === row.id) {
-          found = true;
-          return row;
-        }
-        return task;
-      });
-      if (!found) {
-        tasks.push(row);
-      }
-      return { ...current, tasks };
-    });
-  }
-
   function requestStatusChange(task, newStatus) {
     if (needsLeftAssigneeConfirm(task, newStatus)) {
       setConfirm({ task, newStatus });
@@ -130,8 +114,9 @@ export default function TeamTasks() {
     setConfirm(null);
     setSavingId(task.id);
     try {
-      const row = await changeStatus(task.id, newStatus);
-      replaceTask(row);
+      await changeStatus(task.id, newStatus);
+      // 성공하면 팀 업무 목록 전체를 다시 불러옵니다(U-43)
+      setReloadCount((count) => count + 1);
     } catch (error) {
       // 실패하면 드롭다운은 원래 값으로 남습니다(상태를 응답으로만 바꾸므로)
       if (error.code === "TASK_LOCKED") {
@@ -180,14 +165,14 @@ export default function TeamTasks() {
 
   const rows = [];
   for (const task of tasks) {
-    if ((statusFilter === "ALL" || task.status === statusFilter) && matchesAssignee(task, assigneeFilter)) {
+    if ((statusFilter === "ALL" || task.status === statusFilter) && matchesAssignee(task, assigneeFilter, myId)) {
       rows.push(task);
     }
   }
   rows.sort(sort === "DUE" ? compareByDue : compareByCreated);
 
   // "나"는 따로 있으므로 현재 팀원별 선택지에서는 뺍니다(development-plan 9장)
-  const otherMembers = data.filterMembers.filter((member) => member.userId !== CURRENT_USER_ID);
+  const otherMembers = data.filterMembers.filter((member) => member.userId !== myId);
 
   return (
     <>

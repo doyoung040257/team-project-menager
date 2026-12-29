@@ -21,6 +21,19 @@ spring:
     init:
       mode: never                 # schema.sql·data.sql 자동 실행 안 함
 
+# 인증 (architecture T-1, T-3, T-6, T-22). JWT HS256을 HttpOnly 쿠키로, Stateless
+teamplan:
+  jwt:
+    # 실습용 서명 키: 48바이트 Base64(32바이트 이상 필요). 배포 때는 환경 변수 JWT_SECRET으로 바꿉니다
+    secret: ${JWT_SECRET:4wQ1gBaVC7OwJirFSQsj1XnZhmk5mqwAaZQwGoauF7LXsSTFr6FK72xOabFYPqHq}
+    issuer: teamplan
+    expiration: 60m               # 발급 후 60분 고정, 연장 없음 (T-3)
+  auth-cookie:
+    name: teamplan_token
+    secure: ${AUTH_COOKIE_SECURE:false}   # 로컬 http는 false, 배포(HTTPS)는 true
+  cors:
+    allowed-origins: http://localhost:3000   # Next.js 개발 서버
+
 # 현재 PC에서만 접속 (루프백 주소)
 server:
   address: 127.0.0.1

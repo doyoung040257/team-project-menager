@@ -254,13 +254,23 @@ summary:focus-visible {
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-modal);
 }
-.account-menu__list a {
+.account-menu__list a,
+.account-menu__list button {
   padding: var(--space-2) var(--space-3);
   color: var(--color-text);
   text-decoration: none;
   border-radius: 8px;
 }
-.account-menu__list a:hover { background: var(--color-surface-hover); }
+/* 로그아웃은 이동 링크가 아니라 동작이라 button. 링크와 같은 모양으로 맞춥니다 */
+.account-menu__list button {
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.account-menu__list a:hover,
+.account-menu__list button:hover { background: var(--color-surface-hover); }
 
 /* ---------- 5. 컴포넌트 (design-guide 5장) ---------- */
 

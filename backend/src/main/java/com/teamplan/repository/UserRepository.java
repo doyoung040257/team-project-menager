@@ -1,11 +1,12 @@
 package com.teamplan.repository;
 
 import com.teamplan.entity.User;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /** 계정 (erd 3.1 users) */
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    /** 로그인 전 단계의 "요청한 사람". 1번 김민지(캡스톤 3조 팀장). 로그인을 붙이면 세션 사용자로 바꿉니다 */
-    Long CURRENT_USER_ID = 1L;
+    /** 탈퇴한 계정은 email이 NULL이라 찾지 않습니다(S-5) */
+    Optional<User> findByEmail(String email);
 }
