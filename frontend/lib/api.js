@@ -78,6 +78,11 @@ export function getMyTasks(includeDone) {
   return request(`/me/tasks?includeDone=${includeDone ? "true" : "false"}`);
 }
 
+/** 5.1 내 팀 목록. 왼쪽 메뉴에 씀 */
+export function getMyTeams() {
+  return request("/teams");
+}
+
 /** 5.3 팀 머리 */
 export function getTeam(teamId) {
   return request(`/teams/${encodeURIComponent(teamId)}`);
