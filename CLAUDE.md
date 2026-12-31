@@ -29,7 +29,7 @@
 문서 우선순위: 범위는 prd, 기능은 features, 정책은 policies, 화면은 ui-spec, 시각 요소는 design-guide, 기술 구조는 architecture, 데이터베이스는 erd, 요청·응답과 API 동작은 api-spec, 작업 순서와 범위는 development-plan.
 
 ## 현재 작업 범위 (2026-12-28, development-plan 0장)
-- 업무 등록·목록에 더해 W-13 나머지(상세·이력), W-14, W-15, W-19, W-20과 5.10 읽기 전용을 구현한다(0장 표). 서버 자동 테스트는 사용자가 따로 지시할 때 쓴다. 2026-12-28부터 로컬 MySQL과 Spring Data JPA로 저장·조회한다(ArrayList 저장소는 없앰). 인증은 JWT를 담은 HttpOnly 쿠키(architecture T-1, T-22)이고 업무·팀 API의 요청한 사람은 토큰의 `sub`다. 화면은 회원가입·로그인·로그아웃과 쿠키 로그인 유지까지 연결했다
+- 업무 등록·목록에 더해 W-13 나머지(상세·이력), W-14, W-15, W-19, W-20과 5.10 읽기 전용을 구현한다(0장 표). 2026-12-30 W-10 일부(5.1 내 팀 목록, 왼쪽 메뉴 팀 목록)를 더했다. 서버 자동 테스트는 사용자가 따로 지시할 때 쓴다. 2026-12-28부터 로컬 MySQL과 Spring Data JPA로 저장·조회한다(ArrayList 저장소는 없앰). 인증은 JWT를 담은 HttpOnly 쿠키(architecture T-1, T-22)이고 업무·팀 API의 요청한 사람은 토큰의 `sub`다. 화면은 회원가입·로그인·로그아웃과 쿠키 로그인 유지까지 연결했다
 - AI: 프로젝트 구성, DTO, Controller, 데이터 모델, 임시 Repository, 목록 조회 기능, 프론트엔드
 - 업무 등록 Service의 핵심 메서드(`TaskService.createTask`)는 처음에 사용자 몫이었으나, 2026-12-28 사용자 요청으로 AI가 작성했다
 

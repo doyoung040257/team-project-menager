@@ -14,6 +14,9 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, Long> {
     /** 그 사람이 지금 속한 팀의 멤버십 (내 업무, api-spec 6.1) */
     List<TeamMember> findByUserIdAndLeftAtIsNull(Long userId);
 
+    /** 그 사람이 지금 속한 팀의 멤버십, 참여한 순서(내 팀 목록, api-spec 5.1) */
+    List<TeamMember> findByUserIdAndLeftAtIsNullOrderByJoinedAtAscIdAsc(Long userId);
+
     /** 현재 팀원의 멤버십. 떠났거나 팀원이 아니면 비어 있음 */
     Optional<TeamMember> findByTeamIdAndUserIdAndLeftAtIsNull(Long teamId, Long userId);
 }

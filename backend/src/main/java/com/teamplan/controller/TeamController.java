@@ -2,6 +2,7 @@ package com.teamplan.controller;
 
 import com.teamplan.dto.MemberListResponse;
 import com.teamplan.dto.TeamHeader;
+import com.teamplan.dto.TeamListResponse;
 import com.teamplan.service.TeamService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class TeamController {
 
     private final TeamService teamService;
+
+    /** 내 팀 목록 (api-spec 5.1) */
+    @GetMapping("/api/teams")
+    public ResponseEntity<TeamListResponse> getMyTeams(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(teamService.getMyTeams(userId(jwt)));
+    }
 
     /** 팀 머리 (api-spec 5.3) */
     @GetMapping("/api/teams/{teamId}")

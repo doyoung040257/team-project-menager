@@ -1,0 +1,3001 @@
+{
+  "info": {
+    "name": "팀플랜 API",
+    "description": "팀플랜 백엔드 API 테스트 (docs/api-spec.md). 폴더는 위에서 아래 순서로 실행합니다. 각 폴더는 4.2 로그인으로 시작하므로 폴더 하나만 실행해도 됩니다. 6. 업무는 새 업무를 만들어 그 업무만 바꾸고 마지막에 지웁니다. 로그인은 HttpOnly 쿠키(teamplan_token)라 Postman 쿠키 저장소가 자동으로 보냅니다. Origin 헤더는 넣지 않습니다. 가상 계정 비밀번호는 backend/db/README.md의 개발용 값입니다.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// KST 오늘·어제·내일과 1,001자 설명을 만듭니다(마감일은 고정 날짜를 쓰지 않음)",
+          "const setVar = (k, v) => pm.collectionVariables.set(k, v);",
+          "const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);",
+          "const day = 24 * 60 * 60 * 1000;",
+          "setVar('today', kst.toISOString().slice(0, 10));",
+          "setVar('yesterday', new Date(kst.getTime() - day).toISOString().slice(0, 10));",
+          "setVar('tomorrow', new Date(kst.getTime() + day).toISOString().slice(0, 10));",
+          "setVar('longDescription', '가'.repeat(1001));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "leaderTeamId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "memberTeamId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "otherTeamId",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "junhoId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "seoyeonId",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "leftMemberId",
+      "value": "5",
+      "type": "string"
+    },
+    {
+      "key": "memberTeamTaskId",
+      "value": "8",
+      "type": "string"
+    },
+    {
+      "key": "otherMemberTaskId",
+      "value": "9",
+      "type": "string"
+    },
+    {
+      "key": "otherTeamTaskId",
+      "value": "10",
+      "type": "string"
+    },
+    {
+      "key": "missingId",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lockToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "signupEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "today",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "yesterday",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tomorrow",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "longDescription",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "4. 인증·내 정보",
+      "item": [
+        {
+          "name": "4.3 로그아웃 (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.4 내 정보 - 로그인 안 함 (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 401', () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = UNAUTHENTICATED', () => pm.expect(body.code).to.eql('UNAUTHENTICATED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.1 회원가입 (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const setVar = (k, v) => pm.collectionVariables.set(k, v);",
+                  "setVar('signupEmail', 'postman_' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('name = \"포스트맨\"', () => pm.expect(get(body, 'name')).to.eql(\"포스트맨\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signupEmail}}\",\n  \"password\": \"teamplan1234!\",\n  \"passwordConfirm\": \"teamplan1234!\",\n  \"name\": \"포스트맨\",\n  \"agreePrivacy\": true,\n  \"agreeTerms\": true,\n  \"agreeAge\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.1 회원가입 - 이미 가입된 이메일 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: email', () => { const names = body.fieldErrors.map((e) => e.field); [\"email\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"minji@example.com\",\n  \"password\": \"teamplan1234!\",\n  \"passwordConfirm\": \"teamplan1234!\",\n  \"name\": \"김민지\",\n  \"agreePrivacy\": true,\n  \"agreeTerms\": true,\n  \"agreeAge\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.1 회원가입 - 입력 규칙 위반 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: email, password, passwordConfirm, name, agreements', () => { const names = body.fieldErrors.map((e) => e.field); [\"email\",\"password\",\"passwordConfirm\",\"name\",\"agreements\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abc\",\n  \"password\": \"short\",\n  \"passwordConfirm\": \"other\",\n  \"name\": \"가\",\n  \"agreePrivacy\": true,\n  \"agreeTerms\": false,\n  \"agreeAge\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 로그인 - 빈 칸 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: email, password', () => { const names = body.fieldErrors.map((e) => e.field); [\"email\",\"password\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 로그인 - 틀린 비밀번호 (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 401', () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = LOGIN_FAILED', () => pm.expect(body.code).to.eql('LOGIN_FAILED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signupEmail}}\",\n  \"password\": \"wrongpass1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 로그인 (팀장 김민지)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('email = \"minji@example.com\"', () => pm.expect(get(body, 'email')).to.eql(\"minji@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"minji@example.com\",\n  \"password\": \"teamplan1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.4 내 정보 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('id = 1', () => pm.expect(get(body, 'id')).to.eql(1));",
+                  "pm.test('name = \"김민지\"', () => pm.expect(get(body, 'name')).to.eql(\"김민지\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. 팀",
+      "item": [
+        {
+          "name": "4.2 로그인 (팀장 김민지)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('email = \"minji@example.com\"', () => pm.expect(get(body, 'email')).to.eql(\"minji@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"minji@example.com\",\n  \"password\": \"teamplan1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.3 팀 머리 - 팀장 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"name\",\"description\",\"color\",\"myRole\",\"isLeader\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('myRole = \"LEADER\"', () => pm.expect(get(body, 'myRole')).to.eql(\"LEADER\"));",
+                  "pm.test('isLeader = true', () => pm.expect(get(body, 'isLeader')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{leaderTeamId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{leaderTeamId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.3 팀 머리 - 팀원 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"name\",\"description\",\"color\",\"myRole\",\"isLeader\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('myRole = \"MEMBER\"', () => pm.expect(get(body, 'myRole')).to.eql(\"MEMBER\"));",
+                  "pm.test('isLeader = false', () => pm.expect(get(body, 'isLeader')).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{memberTeamId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{memberTeamId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.3 팀 머리 - 팀원이 아닌 팀 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{otherTeamId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{otherTeamId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.3 팀 머리 - 없는 팀 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{missingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.10 팀원 목록 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"memberCount\",\"memberLimit\",\"leaderAbsent\",\"members\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('memberLimit = 10', () => pm.expect(get(body, 'memberLimit')).to.eql(10));",
+                  "pm.test('members.0.role = \"LEADER\"', () => pm.expect(get(body, 'members.0.role')).to.eql(\"LEADER\"));",
+                  "pm.test('members.0.isMe = true', () => pm.expect(get(body, 'members.0.isMe')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{leaderTeamId}}/members",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{leaderTeamId}}",
+                "members"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.10 팀원 목록 - 팀원이 아닌 팀 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{otherTeamId}}/members",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{otherTeamId}}",
+                "members"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. 업무",
+      "item": [
+        {
+          "name": "4.2 로그인 (팀장 김민지)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('email = \"minji@example.com\"', () => pm.expect(get(body, 'email')).to.eql(\"minji@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"minji@example.com\",\n  \"password\": \"teamplan1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.1 내 업무 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"summary\",\"hasTeams\",\"hasAssignedTasks\",\"tasks\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('hasTeams = true', () => pm.expect(get(body, 'hasTeams')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.1 내 업무 - 완료 포함 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"summary\",\"hasTeams\",\"hasAssignedTasks\",\"tasks\"].forEach((f) => pm.expect(body).to.have.property(f)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/tasks?includeDone=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "includeDone",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.1 내 업무 - 잘못된 includeDone (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/tasks?includeDone=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "includeDone",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 팀 대시보드 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"counts\",\"attention\",\"memberStats\",\"canAssign\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('canAssign = true', () => pm.expect(get(body, 'canAssign')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{leaderTeamId}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{leaderTeamId}}",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 팀 대시보드 - 팀원이 아닌 팀 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{otherTeamId}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{otherTeamId}}",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.3 팀 업무 목록 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"tasks\",\"filterMembers\"].forEach((f) => pm.expect(body).to.have.property(f)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{leaderTeamId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{leaderTeamId}}",
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.3 팀 업무 목록 - 팀원이 아닌 팀 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{otherTeamId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{otherTeamId}}",
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.4 업무 등록 - 팀장이 담당자 지정 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"canChangeStatus\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('title = \"[Postman] 테스트 업무\"', () => pm.expect(get(body, 'title')).to.eql(\"[Postman] 테스트 업무\"));",
+                  "pm.test('status = \"TODO\"', () => pm.expect(get(body, 'status')).to.eql(\"TODO\"));",
+                  "pm.test('assignee.userId = 2', () => pm.expect(get(body, 'assignee.userId')).to.eql(2));",
+                  "pm.test('canChangeStatus = true', () => pm.expect(get(body, 'canChangeStatus')).to.eql(true));",
+                  "pm.collectionVariables.set('taskId', String(get(body, 'id')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{leaderTeamId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{leaderTeamId}}",
+                "tasks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"  [Postman] 테스트 업무  \",\n  \"description\": \"Postman Collection으로 만든 업무\",\n  \"dueDate\": \"{{today}}\",\n  \"assigneeId\": {{junhoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.4 업무 등록 - 제목 없음 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: title', () => { const names = body.fieldErrors.map((e) => e.field); [\"title\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{leaderTeamId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{leaderTeamId}}",
+                "tasks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"   \",\n  \"description\": \"\",\n  \"dueDate\": \"{{today}}\",\n  \"assigneeId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.4 업무 등록 - 마감일 없음 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: dueDate', () => { const names = body.fieldErrors.map((e) => e.field); [\"dueDate\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{leaderTeamId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{leaderTeamId}}",
+                "tasks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"마감일 없음\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.4 업무 등록 - 지난 마감일·긴 설명·떠난 담당자 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: description, dueDate, assigneeId', () => { const names = body.fieldErrors.map((e) => e.field); [\"description\",\"dueDate\",\"assigneeId\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{leaderTeamId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{leaderTeamId}}",
+                "tasks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"검증 실패\",\n  \"description\": \"{{longDescription}}\",\n  \"dueDate\": \"{{yesterday}}\",\n  \"assigneeId\": {{leftMemberId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.4 업무 등록 - 팀원이 담당자 지정 (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 403', () => pm.response.to.have.status(403));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = FORBIDDEN', () => pm.expect(body.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{memberTeamId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{memberTeamId}}",
+                "tasks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"팀원이 담당자 지정\",\n  \"dueDate\": \"{{today}}\",\n  \"assigneeId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.4 업무 등록 - 팀원이 아닌 팀 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/{{otherTeamId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams",
+                "{{otherTeamId}}",
+                "tasks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"팀원이 아닌 팀\",\n  \"dueDate\": \"{{today}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.5 업무 상세 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"description\",\"team\",\"creator\",\"lock\",\"permissions\",\"assigneeOptions\",\"comments\",\"histories\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('lock = null', () => pm.expect(get(body, 'lock')).to.eql(null));",
+                  "pm.test('permissions.canAssign = true', () => pm.expect(get(body, 'permissions.canAssign')).to.eql(true));",
+                  "pm.test('permissions.canDelete = true', () => pm.expect(get(body, 'permissions.canDelete')).to.eql(true));",
+                  "pm.test('histories.0.type = \"CREATED\"', () => pm.expect(get(body, 'histories.0.type')).to.eql(\"CREATED\"));",
+                  "pm.test('histories.0.newAssignee.userId = 2', () => pm.expect(get(body, 'histories.0.newAssignee.userId')).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.5 업무 상세 - 팀원이 아닌 팀의 업무 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{otherTeamTaskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{otherTeamTaskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.9 상태 변경 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"canChangeStatus\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('status = \"DOING\"', () => pm.expect(get(body, 'status')).to.eql(\"DOING\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DOING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.9 상태 변경 - 같은 값 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"canChangeStatus\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('status = \"DOING\"', () => pm.expect(get(body, 'status')).to.eql(\"DOING\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DOING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.9 상태 변경 - 없는 상태값 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"WRONG\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.9 상태 변경 - 상태 없음 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: status', () => { const names = body.fieldErrors.map((e) => e.field); [\"status\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.9 상태 변경 - 권한 없음 (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 403', () => pm.response.to.have.status(403));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = FORBIDDEN', () => pm.expect(body.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{otherMemberTaskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{otherMemberTaskId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DOING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.10 담당자 변경 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"canChangeStatus\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('assignee.userId = 3', () => pm.expect(get(body, 'assignee.userId')).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/assignee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "assignee"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": {{seoyeonId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.10 담당자 해제 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"canChangeStatus\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('assignee = null', () => pm.expect(get(body, 'assignee')).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/assignee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "assignee"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.10 담당자 - assigneeId 키 없음 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/assignee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "assignee"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.10 담당자 - 현재 팀원 아님 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: assigneeId', () => { const names = body.fieldErrors.map((e) => e.field); [\"assigneeId\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/assignee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "assignee"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": {{leftMemberId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.10 담당자 - 팀장이 아님 (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 403', () => pm.response.to.have.status(403));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = FORBIDDEN', () => pm.expect(body.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{memberTeamTaskId}}/assignee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{memberTeamTaskId}}",
+                "assignee"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.6 편집 시작 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"lockToken\",\"expiresAt\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.collectionVariables.set('lockToken', String(get(body, 'lockToken')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.6 편집 시작 - 권한 없음 (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 403', () => pm.response.to.have.status(403));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = FORBIDDEN', () => pm.expect(body.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{otherMemberTaskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{otherMemberTaskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.8 업무 수정 - 잠금 토큰 틀림 (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 409', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = LOCK_LOST', () => pm.expect(body.code).to.eql('LOCK_LOST'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"수정\",\n  \"description\": \"\",\n  \"dueDate\": \"{{today}}\",\n  \"lockToken\": \"wrong-token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.8 업무 수정 - 긴 설명·지난 마감일 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: description, dueDate', () => { const names = body.fieldErrors.map((e) => e.field); [\"description\",\"dueDate\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"수정\",\n  \"description\": \"{{longDescription}}\",\n  \"dueDate\": \"{{yesterday}}\",\n  \"lockToken\": \"{{lockToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.8 업무 수정 - 제목 없음 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = VALIDATION', () => pm.expect(body.code).to.eql('VALIDATION'));",
+                  "pm.test('fieldErrors 칸: title', () => { const names = body.fieldErrors.map((e) => e.field); [\"title\"].forEach((f) => pm.expect(names).to.include(f)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"description\": \"\",\n  \"dueDate\": \"{{today}}\",\n  \"lockToken\": \"{{lockToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.8 업무 내용 수정 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"description\",\"team\",\"creator\",\"lock\",\"permissions\",\"assigneeOptions\",\"comments\",\"histories\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('title = \"[Postman] 수정한 업무\"', () => pm.expect(get(body, 'title')).to.eql(\"[Postman] 수정한 업무\"));",
+                  "pm.test('description = \"수정한 설명\"', () => pm.expect(get(body, 'description')).to.eql(\"수정한 설명\"));",
+                  "pm.test('lock = null', () => pm.expect(get(body, 'lock')).to.eql(null));",
+                  "pm.test('histories.-1.type = \"DUE_DATE\"', () => pm.expect(get(body, 'histories.-1.type')).to.eql(\"DUE_DATE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"[Postman] 수정한 업무\",\n  \"description\": \"수정한 설명\",\n  \"dueDate\": \"{{tomorrow}}\",\n  \"lockToken\": \"{{lockToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.6 편집 시작 - 다시 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"lockToken\",\"expiresAt\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.collectionVariables.set('lockToken', String(get(body, 'lockToken')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.7 편집 취소 (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.7 편집 취소 - 잠금 없음 (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.10 담당자 지정 - 박준호 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"canChangeStatus\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('assignee.userId = 2', () => pm.expect(get(body, 'assignee.userId')).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/assignee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "assignee"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": {{junhoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 로그인 (팀원 박준호)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('email = \"junho@example.com\"', () => pm.expect(get(body, 'email')).to.eql(\"junho@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"junho@example.com\",\n  \"password\": \"teamplan1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.11 업무 삭제 - 등록자도 팀장도 아님 (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 403', () => pm.response.to.have.status(403));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = FORBIDDEN', () => pm.expect(body.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.6 편집 시작 - 담당자 박준호 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"lockToken\",\"expiresAt\"].forEach((f) => pm.expect(body).to.have.property(f)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 로그인 (팀장 김민지)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('email = \"minji@example.com\"', () => pm.expect(get(body, 'email')).to.eql(\"minji@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"minji@example.com\",\n  \"password\": \"teamplan1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.9 상태 변경 - 다른 사람이 수정 중 (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 409', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = TASK_LOCKED', () => pm.expect(body.code).to.eql('TASK_LOCKED'));",
+                  "pm.test('details.lockedBy.displayName = \"박준호\"', () => pm.expect(get(body, 'details.lockedBy.displayName')).to.eql(\"박준호\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DONE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.8 업무 수정 - 다른 사람이 수정 중 (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 409', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = TASK_LOCKED', () => pm.expect(body.code).to.eql('TASK_LOCKED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"수정\",\n  \"description\": \"\",\n  \"dueDate\": \"{{tomorrow}}\",\n  \"lockToken\": \"{{lockToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.11 업무 삭제 - 다른 사람이 수정 중 (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 409', () => pm.response.to.have.status(409));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = TASK_LOCKED', () => pm.expect(body.code).to.eql('TASK_LOCKED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.5 업무 상세 - 잠금 표시 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"title\",\"status\",\"dueDate\",\"badge\",\"assignee\",\"createdAt\",\"description\",\"team\",\"creator\",\"lock\",\"permissions\",\"assigneeOptions\",\"comments\",\"histories\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('lock.lockedByMe = false', () => pm.expect(get(body, 'lock.lockedByMe')).to.eql(false));",
+                  "pm.test('lock.lockedBy.userId = 2', () => pm.expect(get(body, 'lock.lockedBy.userId')).to.eql(2));",
+                  "pm.test('permissions.canForceUnlock = true', () => pm.expect(get(body, 'permissions.canForceUnlock')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.7 수정 중단시키기 - 팀장 (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.6 편집 시작 - 팀장 김민지 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"lockToken\",\"expiresAt\"].forEach((f) => pm.expect(body).to.have.property(f)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 로그인 (팀원 박준호)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('email = \"junho@example.com\"', () => pm.expect(get(body, 'email')).to.eql(\"junho@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"junho@example.com\",\n  \"password\": \"teamplan1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.7 편집 취소 - 팀원이 다른 사람 잠금 (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 403', () => pm.response.to.have.status(403));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = FORBIDDEN', () => pm.expect(body.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "lock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 로그인 (팀장 김민지)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('필수 필드', () => [\"id\",\"email\",\"name\"].forEach((f) => pm.expect(body).to.have.property(f)));",
+                  "pm.test('email = \"minji@example.com\"', () => pm.expect(get(body, 'email')).to.eql(\"minji@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"minji@example.com\",\n  \"password\": \"teamplan1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.11 업무 삭제 (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.5 업무 상세 - 삭제된 업무 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.11 업무 삭제 - 삭제된 업무 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const get = (o, p) => p.split('.').reduce((a, k) => { if (a === null || a === undefined) { return undefined; } if (Array.isArray(a) && k.startsWith('-')) { return a[a.length + Number(k)]; } return a[k]; }, o);",
+                  "pm.test('상태 코드 404', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('오류 응답 형식 (api-spec 1.5)', () => { ['code', 'message', 'fieldErrors', 'details'].forEach((f) => pm.expect(body).to.have.property(f)); pm.expect(body.fieldErrors).to.be.an('array'); });",
+                  "pm.test('code = NOT_FOUND', () => pm.expect(body.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
